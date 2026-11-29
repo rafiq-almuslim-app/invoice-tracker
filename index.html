@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="5.0">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.1">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -44,7 +44,7 @@ body{padding-bottom:74px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .tile{border:0;border-radius:14px;padding:18px 8px;color:#fff;text-align:center;font-size:17px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .tile i{display:block;font-style:normal;font-size:34px;margin-bottom:6px}.tile small{display:block;font-weight:400;font-size:13px;margin-top:4px;opacity:.95}
-.t1{background:#1f4e79}.t2{background:#c22}.t3{background:#b9770e}.t4{background:#6a3fa0}.t5{background:#2e9e4f}.t6{background:#0e7c86}
+.t1{background:#1f4e79}.t2{background:#c22}.t3{background:#b9770e}.t4{background:#6a3fa0}.t5{background:#2e9e4f}.t6{background:#0e7c86}.t7{background:#8a5a00}
 .icard{display:block;width:100%;text-align:right;background:#fff;border:1px solid #c5ceda;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15px}
 .icard small{display:block;color:#667;margin-top:3px;font-size:12px}.icard.fin{background:#f3faf5;border-color:#b6dfc1}
 .big{width:100%;padding:13px;font-size:16px;border:0;border-radius:10px;color:#fff;background:#1f4e79;margin-bottom:8px}.big.g{background:#6b7785}
@@ -62,6 +62,7 @@ body{padding-bottom:74px}
 .rcp .rno{text-align:center;margin:6px 0 10px}
 .rcp .rno b{display:block;font-size:38px;font-weight:800;line-height:1;color:#1f4e79}
 .rcp .rf{margin-top:10px;border-top:2px dashed #1f4e79;padding-top:8px;font-size:12px;color:#556;text-align:center}
+.nav button{font-size:9px;padding:7px 1px 6px}
 @page{margin:10mm}
 @media print{
  header,.noprint{display:none!important}
@@ -108,10 +109,40 @@ body{padding-bottom:74px}
 <div id="rmsg_hint" style="font-size:12px;color:#667;margin-top:8px;line-height:1.6"></div>
 </div></div>
 
+<div class="ov" id="dbf"><div class="box"><h3 id="dbf_t">➕ دين جديد</h3>
+<div class="head">
+<div><label>اسم العميل</label><input id="dbf_n" placeholder="اسم العميل"></div>
+<div><label>رقم الموبايل (اختياري)</label><input id="dbf_p" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+<div><label>المبلغ (ج.م)</label><input id="dbf_a" type="number" inputmode="decimal" placeholder="المبلغ"></div>
+<div><label>تاريخ الاستحقاق</label><input id="dbf_d" type="date"></div>
+</div>
+<div style="margin-top:8px"><label>ملاحطة</label><input id="dbf_nt" placeholder="مثال: توكيل شاشة + إصلاح"></div>
+<div style="margin-top:10px"><button class="bd" onclick="debtSave()">حفظ</button> <button class="br" onclick="debtFormClose()">إلغاء</button></div>
+</div></div>
+
+<div class="ov" id="dbp"><div class="box"><h3>💵 تسجيل دفعة</h3>
+<div id="dbp_info" style="font-size:14px;color:#445;margin-bottom:8px"></div>
+<div class="head">
+<div><label>المبلغ المدفوع</label><input id="dbp_a" type="number" inputmode="decimal"></div>
+<div><label>التاريخ</label><input id="dbp_d" type="date"></div>
+</div>
+<div style="margin-top:8px"><label>ملاحطة</label><input id="dbp_nt" placeholder="اختياري"></div>
+<div id="dbp_hist" style="font-size:12px;color:#667;margin-top:8px"></div>
+<div style="margin-top:10px"><button class="bd" onclick="debtPay()">تسجيل الدفعة</button> <button class="br" onclick="debtPayClose()">إلغاء</button></div>
+</div></div>
+
+<div class="ov" id="dbm"><div class="box"><h3>📩 رسالة تذكير</h3>
+<div id="dbm_to" style="font-size:13px;color:#445;margin-bottom:6px"></div>
+<textarea id="dbm_tx" rows="5" style="width:100%;padding:9px;border:1px solid #9aa7b5;border-radius:5px;font-family:inherit;font-size:15px;line-height:1.5"></textarea>
+<div style="margin-top:8px"><button class="bd" onclick="debtWa()">واتساب</button> <button class="tb" onclick="debtSms()">SMS من موبايل المحل</button> <button class="tb g" onclick="debtCopyM()">نسخ النص</button> <button class="br" onclick="debtMsgClose()">إغلاق</button></div>
+<div style="font-size:12px;color:#667;margin-top:8px">الرسالة بتتبعت من موبايل المحل، وتقدر تعدل النص قبل الإرسال.</div>
+</div></div>
+
 <div class="wrap">
 <div class="scr" id="s_home"><div class="tiles">
 <button class="tile t1" onclick="go('inv')"><i>🧾</i>الفواتير<small id="h1"></small></button>
 <button class="tile t6" onclick="go('rep')"><i>🔧</i>صيانة<small id="h6"></small></button>
+<button class="tile t7" onclick="go('debt')"><i>📒</i>دفتر الديون<small id="h7"></small></button>
 <button class="tile t2" onclick="go('rej')"><i>↩</i>مردود المشتريات<small id="h2"></small></button>
 <button class="tile t3" onclick="go('stk')"><i>📦</i>المخزن<small id="h3"></small></button>
 <button class="tile t4" onclick="go('acc')"><i>💰</i>الحساب<small id="h4"></small></button>
@@ -163,8 +194,14 @@ body{padding-bottom:74px}
 <div class="scr" id="s_rep"><input id="devn" placeholder="اسمك (بيظهر في إشعارات باقي الفنيين)" onchange="setDev(this.value)" style="margin-bottom:8px"><div class="chips" id="repk" style="margin-bottom:8px"></div><button class="big" id="repadd" onclick="repFormOpen()">➕ استلام جهاز جديد</button><button class="big g" style="padding:9px;font-size:14px" onclick="$('repin').click()">📷 إضافة صورة بس</button><input type="file" id="repin" accept="image/*" style="display:none" onchange="repAdd(this)">
 <div class="chips" id="repf"></div><div id="reps"></div></div>
 </div>
+<div class="scr" id="s_debt">
+<div id="dbt_alert"></div>
+<button class="big" onclick="debtFormOpen()">➕ دين جديد</button>
+<div class="chips" id="dbt_f" style="margin-bottom:8px"></div>
+<div id="debts"></div>
+</div>
 <div class="nav noprint" id="nav">
-<button data-s="home" onclick="go('home')"><i>🏠</i>الرئيسية</button><button data-s="inv" onclick="go('inv')"><i>🧾</i>الفواتير</button><button data-s="rep" onclick="go('rep')"><i>🔧</i>صيانة</button>
+<button data-s="home" onclick="go('home')"><i>🏠</i>الرئيسية</button><button data-s="inv" onclick="go('inv')"><i>🧾</i>الفواتير</button><button data-s="rep" onclick="go('rep')"><i>🔧</i>صيانة</button><button data-s="debt" onclick="go('debt')"><i>📒</i>ديون</button>
 <button data-s="rej" onclick="go('rej')"><i>↩</i>مردود</button><button data-s="stk" onclick="go('stk')"><i>📦</i>المخزن</button>
 <button data-s="acc" onclick="go('acc')"><i>💰</i>الحساب</button><button data-s="del" onclick="go('del')"><i>✅</i>تم التسليم</button></div>
 <script>
@@ -172,7 +209,7 @@ const K='invoices_v2',$=id=>document.getElementById(id);
 const blank=()=>({no:'',date:new Date().toLocaleDateString('en-GB'),cust:'',code:'',items:[newItem()]});
 function newItem(){return{n:'',q:1,p:'',mv:[]}}
 let db=JSON.parse(localStorage.getItem(K)||'null')||{cur:0,list:[blank()]};
-db.open=db.open||0;db.rep=db.rep||[];db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];db.repq=db.repq||0;
+db.open=db.open||0;db.rep=db.rep||[];db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];db.repq=db.repq||0;db.debts=db.debts||[];
 const cur=()=>db.list[db.cur],save=(remote)=>{if(!remote){db.ts=Date.now();stamp(db,true)};localStorage.setItem(K,JSON.stringify(db));if(!remote)syncSoon()};
 const num=v=>parseFloat(v)||0,f=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -216,7 +253,7 @@ function drawGlobal(){
 
 
 let scr=localStorage.getItem('scr')||'home',view='list';
-const TT={home:"📱 مكة لخدمات المحمول",inv:'🧾 الفواتير',rej:'↩ مردود المشتريات',stk:'📦 المخزن',acc:'💰 الحساب',del:'✅ تم التسليم',rep:'🔧 صيانة'};
+const TT={home:"📱 مكة لخدمات المحمول",inv:'🧾 الفواتير',rej:'↩ مردود المشتريات',stk:'📦 المخزن',acc:'💰 الحساب',del:'✅ تم التسليم',rep:'صيانة',debt:'📒 دفتر الديون'};
 function go(s){scr=s;if(s==='inv')view='list';localStorage.setItem('scr',s);draw();window.scrollTo(0,0)}
 function openInv(i){db.cur=i;view='det';save();draw();window.scrollTo(0,0)}
 function srch(){const q=norm($('q_s').value),o=$('srch');if(!q){o.innerHTML='';return}
@@ -271,7 +308,7 @@ function draw(){const c=cur();
  $('d_cost').textContent=f(dc);$('d_sell').textContent=f(ds);$('d_pf').textContent=f(ds-dc);$('d_pf').className=ds-dc>=0?'pos':'neg';$('d_pct').textContent=(dc?f((ds-dc)/dc*100):0)+'%';
  const byInv={};D.forEach(o=>{(byInv[o.ii]=byInv[o.ii]||[]).push(o)});
  $('dels').innerHTML=D.length?Object.keys(byInv).reverse().map(ii=>`<div class="ihd">${invTitle(db.list[ii])}</div>`+byInv[ii].map(o=>{const cs=num(o.m.q)*num(o.it.p),pf2=num(o.m.amt)-cs;return `<div class="drow"><div class="l"><b>✔ ${esc(o.it.n)}</b><button class="sm" onclick="undoM(${o.ii},${o.i},${o.j})">↩ إلغاء</button></div><div style="font-size:13px">الكمية ${o.m.q} | الأساسي ${f(cs)} | الإجمالي ${f(o.m.amt)} | الربح <span class="${pf2>=0?'pos':'neg'}">${f(pf2)} (${cs?f(pf2/cs*100):0}%)</span></div></div>`}).join('')).join(''):'<div style="color:#778;text-align:center;padding:14px">لسه ما اتسلمش حاجة</div>';
- drawGlobal();drawRep();
+ drawGlobal();drawRep();drawDebts();
  /* home */
  const pc=db.list.reduce((a,x)=>a+x.items.filter(it=>remain(it)>0&&(it.n||it.p)).length,0),sk=Object.keys(stockGroups()).length;
  $('h1').textContent=db.list.filter(x=>x.items.some(i=>i.n||i.p)).length+' فاتورة | '+pc+' صنف مفتوح';$('h2').textContent=R.length?R.length+' صنف | '+f(rt):'لا يوجد';
@@ -323,6 +360,7 @@ function stamp(d,track){
  const occ={};d.pay.forEach(p=>{if(!p.u){const k='p'+p.amt+'|'+p.date+'|'+p.note;occ[k]=(occ[k]||0)+1;p.u=legacy?k+'#'+occ[k]:'p'+rid()}sc2(p,['u','mt','_h'])});
  d.rep.forEach(r=>{sc2(r,['id','ts','mt','_h','smt','nmt','_s','_n']);if(r._s===undefined){r._s=r.st;r.smt=t0}else if(r._s!==r.st){r._s=r.st;r.smt=now}if(r._n===undefined){r._n=r.note;r.nmt=t0}else if(r._n!==r.note){r._n=r.note;r.nmt=now}});
  if(d._oh===undefined){d._oh=String(d.open||0);d.omt=t0}else if(d._oh!==String(d.open||0)){d._oh=String(d.open||0);d.omt=now}
+ d.debts=d.debts||[];d.debts.forEach(v=>{sc2(v,['pay','id','mt','_h']);(v.pay=v.pay||[]).forEach(p=>sc2(p,['id','mt','_h']))});
  d.v=1;
  if(track){const prev=JSON.parse(localStorage.getItem('prevU')||'[]'),cur=new Set(uidsOf(d));prev.forEach(u=>{if(!cur.has(u)&&!d.del[u])d.del[u]=now});localStorage.setItem('prevU',JSON.stringify([...cur]))}
  return d}
@@ -340,7 +378,7 @@ function mergeDb(a,b){
  if(!list.length)list=[{id:0,date:a.list[0]?a.list[0].date:'',items:[{n:'',q:1,p:'',mv:[]}]}];
  list.sort((x,y)=>(x.id-y.id)||String(x.u).localeCompare(String(y.u)));
  const o={...a};
- o.list=list;o.pay=byU(a.pay,b.pay,'u',pick);o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));
+ o.list=list;o.pay=byU(a.pay,b.pay,'u',pick);o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));o.debts=byU(a.debts||[],b.debts||[],'id',(x,y)=>{const w={...pick(x,y)};w.pay=byU(x.pay||[],y.pay||[],'id',pick);return w}).sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999')));
  if((b.omt||0)>(a.omt||0)){o.open=b.open;o.omt=b.omt;o._oh=b._oh}
  o.alias={...(b.alias||{}),...(a.alias||{})};o.no=[...new Set([...(b.no||[]),...(a.no||[])])];
  o.seq=Math.max(a.seq||0,b.seq||0,...list.map(v=>v.id||0));o.del=del;o.v=1;o.ts=Math.max(a.ts||0,b.ts||0);
@@ -357,7 +395,7 @@ const isEmpty=d=>!d||!d.list||d.list.every(x=>x.items.every(i=>!i.n&&!i.p&&!(i.m
 async function getRemote(){const r=await fetch(SB+'?select=data&code=eq.'+sh,{headers:H()});if(!r.ok)throw new Error(r.status);const a=await r.json();return a[0]?a[0].data:null}
 async function putRemote(){const r=await fetch(SB,{method:'POST',headers:{...H(),Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:sh,data:db,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error(r.status)}
 function stat(t,ok){lastOk=t;const b=$('cloudbtn');b.textContent=sh?(ok?'☁ ✔':'☁ ⚠'):'☁ مزامنة';if($('syn_st')){$('syn_st').textContent=t;$('syn_st').className=ok?'okm':'warn'}}
-function applyRemote(d){db=d;db.rep=db.rep||[];db.open=db.open||0;db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];mig();if(db.cur>=db.list.length)db.cur=0;stamp(db,false);localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw()}
+function applyRemote(d){db=d;db.rep=db.rep||[];db.debts=db.debts||[];db.open=db.open||0;db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];mig();if(db.cur>=db.list.length)db.cur=0;stamp(db,false);localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw()}
 let again=false;
 async function syncNow(){if(!sh)return;if(busy){again=true;return}busy=true;try{const r=await getRemote();
   mig();stamp(db,true);
@@ -403,7 +441,7 @@ async function syncOn(){const c=$('syn_code').value;if(c.length<8)return alert('
  catch(e){sh=old;alert('مقدرتش أوصل للسحابة. جرب تاني.')}}
 function syncOff(){if(!confirm('توقف المزامنة على الجهاز ده؟ بياناتك هتفضل موجودة على الجهاز وعلى السحابة.'))return;sh=null;rtClose();localStorage.removeItem('sync_hash');pushCfg();stat('',false);syncOpen()}
 async function exportBk(){const ph=await pAll();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...db,_photos:ph})],{type:'application/json'}));a.download='invoices-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
-function importBk(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.list)throw 0;if(!confirm('هتستبدل كل البيانات الحالية بالنسخة دي. تكمل؟'))return;const ph=d._photos||{};delete d._photos;for(const k in ph){await pPut(k,ph[k]);qset('ph_up',[...qget('ph_up'),k])}db=d;db.rep=db.rep||[];db.cur=0;db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];db.open=db.open||0;save();draw();alert('تم الاسترجاع')}catch(e){alert('الملف مش نسخة احتياطية سليمة')}inp.value=''};r.readAsText(f)}
+function importBk(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.list)throw 0;if(!confirm('هتستبدل كل البيانات الحالية بالنسخة دي. تكمل؟'))return;const ph=d._photos||{};delete d._photos;for(const k in ph){await pPut(k,ph[k]);qset('ph_up',[...qget('ph_up'),k])}db=d;db.rep=db.rep||[];db.debts=db.debts||[];db.cur=0;db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];db.open=db.open||0;save();draw();alert('تم الاسترجاع')}catch(e){alert('الملف مش نسخة احتياطية سليمة')}inp.value=''};r.readAsText(f)}
 if(sh){stat('جاري المزامنة...',true);syncNow();rtConnect()}
 pushCfg();if($('devn'))$('devn').value=DN();
 setInterval(()=>{if(sh&&!document.hidden){syncNow();rtConnect()}},5000);window.addEventListener('online',()=>{if(sh)syncNow()});window.addEventListener('focus',()=>{if(sh)syncNow()});document.addEventListener('visibilitychange',()=>{if(sh&&!document.hidden)syncNow()});
@@ -460,6 +498,83 @@ function drawRep(){const all=db.rep.filter(r=>(r.k||'t')===repK),m=all.filter(r=
  document.querySelectorAll('img[data-p]').forEach(async im=>{const id=im.dataset.p;let v=await pGet(id);
   if(!v&&sh){try{const r=await fetch(PH+'?select=img&code=eq.'+sh+'&id=eq.'+id,{headers:H()});const a=await r.json();if(a[0]){v=a[0].img;await pPut(id,v)}}catch(e){}}
   if(v){im.src=v;im.style.display='block'}})}
+
+/* ===== دفتر الديون والأقساط (v5.1) ===== */
+var DBF=null,DBP=null,DBM=null,debtF='open';
+const debtPaid=d=>(d.pay||[]).reduce((a,p)=>a+num(p.amt),0);
+const debtLeft=d=>Math.max(0,Math.round((num(d.amt)-debtPaid(d))*100)/100);
+function debtDays(d){if(!d.due)return null;const t=new Date(d.due+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/86400000)}
+function debtDueSoon(d){return debtLeft(d)>0&&debtDays(d)!==null&&debtDays(d)<=0}
+function debtTxt(d){const l=debtLeft(d),dy=debtDays(d);
+ if(l<=0)return ['خلص','g'];
+ if(dy===null)return ['بدون ميعاد',''];
+ if(dy<0)return ['متأخر '+(-dy)+' يوم','r'];
+ if(dy===0)return ['مستحق النهاردة','s'];
+ return ['باقي '+dy+' يوم','s']}
+function debtFormOpen(id){DBF=id||null;const d=id?db.debts.find(x=>x.id===id):null;
+ $('dbf_t').textContent=d?'✏️ تعديل الدين':'➕ دين جديد';
+ $('dbf_n').value=d?(d.name||''):'';$('dbf_p').value=d?(d.phone||''):'';
+ $('dbf_a').value=d?(d.amt==null?'':d.amt):'';$('dbf_d').value=d?(d.due||''):'';
+ $('dbf_nt').value=d?(d.note||''):'';
+ $('dbf').classList.add('on')}
+function debtFormClose(){$('dbf').classList.remove('on');DBF=null}
+function debtSave(){const n=$('dbf_n').value.trim(),p=$('dbf_p').value.trim(),a=$('dbf_a').value,du=$('dbf_d').value,nt=$('dbf_nt').value.trim();
+ if(!n)return alert('اكتب اسم العميل');
+ if(num(a)<=0)return alert('اكتب المبلغ');
+ if(DBF){const d=db.debts.find(x=>x.id===DBF);if(d){d.name=n;d.phone=p;d.amt=a;d.due=du;d.note=nt}save();draw();debtFormClose();return}
+ db.debts.unshift({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),name:n,phone:p,amt:a,due:du,note:nt,pay:[],by:DN()});
+ save();draw();debtFormClose();toast('📒 اتسجل حساب '+n+' — '+f(num(a))+' ج.م')}
+function debtPayOpen(id){DBP=id;const d=db.debts.find(x=>x.id===id);if(!d)return;
+ $('dbp_info').innerHTML='<b>'+esc(d.name)+'</b> — المتبقي <b>'+f(debtLeft(d))+'</b> ج.م من '+f(num(d.amt));
+ $('dbp_a').value=debtLeft(d)||'';$('dbp_d').value=new Date().toISOString().slice(0,10);$('dbp_nt').value='';
+ $('dbp_hist').innerHTML=(d.pay||[]).length?('الدفعات: '+d.pay.map(x=>f(num(x.amt))+(x.date?' ('+esc(x.date)+')':'')).join(' • ')):'مفيش دفعات لسه';
+ $('dbp').classList.add('on')}
+function debtPayClose(){$('dbp').classList.remove('on');DBP=null}
+function debtPay(){const d=db.debts.find(x=>x.id===DBP);if(!d)return;const a=num($('dbp_a').value);
+ if(a<=0)return alert('اكتب المبلغ');
+ d.pay=d.pay||[];d.pay.push({id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),amt:a,date:$('dbp_d').value,note:$('dbp_nt').value.trim(),ts:Date.now()});
+ save();draw();debtPayClose();toast(debtLeft(d)<=0?'✅ الحساب خلص بالكامل':'💵 اتسجلت دفعة '+f(a)+' — الباقي '+f(debtLeft(d)))}
+function debtDel(id){if(!confirm('تحذف الحساب ده نهائي؟'))return;db.debts=db.debts.filter(x=>x.id!==id);save();draw()}
+function debtMsgText(d){const l=debtLeft(d),dy=debtDays(d),du=d.due?new Date(d.due+'T00:00:00').toLocaleDateString('en-GB'):'';
+ if(l<=0)return 'مكة لخدمات المحمول: تم سداد حسابك بالكامل. شكراً ليك ولثقتك فينا.';
+ if(dy!==null&&dy<0)return 'مكة لخدمات المحمول: تذكير ودّي — المتبقي عليك '+f(l)+' ج.م'+(du?'، وكان ميعاده '+du:'')+'. لو في أي حاجة كلمنا. شكراً ليك.';
+ return 'مكة لخدمات المحمول: تذكير — المتبقي عليك '+f(l)+' ج.م'+(du?' وميعاده '+du:'')+'. شكراً ليك.'}
+function debtMsgOpen(id){const d=db.debts.find(x=>x.id===id);if(!d)return;DBM=id;
+ $('dbm_tx').value=debtMsgText(d);
+ $('dbm_to').innerHTML='لـ <b>'+esc(d.name)+'</b>'+(d.phone?(' — '+esc(d.phone)):' <span style="color:#a31f1f">(مفيش رقم مسجل)</span>');
+ $('dbm').classList.add('on')}
+function debtMsgClose(){$('dbm').classList.remove('on');DBM=null}
+function debtWa(){const d=db.debts.find(x=>x.id===DBM);const p=intlPhone(d&&d.phone);if(!p)return alert('مفيش رقم موبايل. اضغط تعديل واكتب الرقم.');window.open('https://wa.me/'+p+'?text='+encodeURIComponent($('dbm_tx').value),'_blank')}
+function debtSms(){const d=db.debts.find(x=>x.id===DBM);const p=String((d&&d.phone)||'').replace(/[^\d+]/g,'');if(!p)return alert('مفيش رقم موبايل. اضغط تعديل واكتب الرقم.');
+ const u='sms:'+p+'?body='+encodeURIComponent($('dbm_tx').value);try{const a=document.createElement('a');a.href=u;document.body.appendChild(a);a.click();a.remove()}catch(e){location.href=u}}
+function debtCopyM(){copyTx($('dbm_tx').value)}
+function debtF_(v){debtF=v;draw()}
+function drawDebts(){
+ const all=(db.debts||[]).slice().sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999'))||((y.ts||0)-(x.ts||0)));
+ const open=all.filter(d=>debtLeft(d)>0),done=all.filter(d=>debtLeft(d)<=0),late=open.filter(debtDueSoon);
+ const tot=open.reduce((a,d)=>a+debtLeft(d),0),lt=late.reduce((a,d)=>a+debtLeft(d),0);
+ $('dbt_alert').innerHTML=(late.length?'<div class="box" style="background:#fff4f4;border-color:#efb9b9;margin-bottom:10px"><b style="color:#a31f1f">⚠ تنبيه:</b> '+late.length+' حساب مستحق أو متأخر بإجمالي <b>'+f(lt)+'</b> ج.م</div>':'')
+  +'<div class="box"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="card">إجمالي اللي ليك<b>'+f(tot)+'</b></div><div class="card">حسابات مفتوحة<b>'+open.length+'</b></div></div></div>';
+ $('dbt_f').innerHTML=[['open','مفتوح ('+open.length+')'],['late','متأخر ('+late.length+')'],['done','خلص ('+done.length+')'],['all','الكل ('+all.length+')']].map(([k,t])=>`<button class="chip ${debtF===k?'g':''}" style="border:0;padding:8px 12px;font-size:13px" onclick="debtF_('${k}')">${t}</button>`).join('');
+ const L=all.filter(d=>debtF==='all'||(debtF==='open'?debtLeft(d)>0:debtF==='late'?debtDueSoon(d):debtLeft(d)<=0));
+ $('debts').innerHTML=L.length?L.map(d=>{const st=debtTxt(d),l=debtLeft(d),paid=debtPaid(d),pct=num(d.amt)?Math.min(100,Math.round(paid/num(d.amt)*100)):0;
+  const payBtn=`<button class="${l>0?'bd':'tb g'}" onclick="debtPayOpen('${d.id}')">💵 ${l>0?'دفعة':'الدفعات'}</button>`;
+  return `<div class="item" style="${l<=0?'background:#f3faf5;border-color:#b6dfc1':(debtDueSoon(d)?'background:#fff4f4;border-color:#efb9b9':'')}">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(d.name)}</b><span class="chip ${st[1]}">${st[0]}</span></div>
+  <div style="font-size:13px;color:#334;margin-top:3px">المتبقي <b>${f(l)}</b> ج.م من ${f(num(d.amt))}${paid?(' — اتسدد '+f(paid)):''}</div>
+  <div style="height:6px;background:#e8edf3;border-radius:4px;margin-top:5px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#2e9e4f"></div></div>
+  <div style="font-size:12px;color:#667;margin-top:4px">${d.due?('ميعاد السداد: '+new Date(d.due+'T00:00:00').toLocaleDateString('en-GB')):'مفيش ميعاد محدد'}${d.phone?(' • 📞 '+esc(d.phone)):''}${d.note?(' • '+esc(d.note)):''}</div>
+  <div class="act" style="grid-template-columns:1fr 1fr 1fr auto">
+   ${payBtn}
+   <button class="tb g" onclick="debtMsgOpen('${d.id}')">📩 تذكير</button>
+   <button class="tb g" onclick="debtFormOpen('${d.id}')">✏️ تعديل</button>
+   <button class="sm" onclick="debtDel('${d.id}')">🗑</button>
+  </div></div>`}).join(''):'<div style="color:#778;text-align:center;padding:14px">مفيش حسابات</div>';
+ $('h7').textContent=open.length?(f(tot)+' ج.م'+(late.length?(' | متأخر '+late.length):'')):'لا يوجد';
+}
+function debtAlertCheck(){const late=(db.debts||[]).filter(debtDueSoon);if(!late.length)return;
+ const k='debtAlertDay',today=new Date().toLocaleDateString('en-GB');if(localStorage.getItem(k)===today)return;
+ localStorage.setItem(k,today);setTimeout(()=>toast('📒 تنبيه: '+late.length+' حساب مستحق أو متأخر — افتح دفتر الديون'),1800)}
 
 /* ===== إيصال ورسائل الصيانة (v5.0) ===== */
 const PHN={in:'استلمناه',rep:'اتصلح',ready:'جاهز للاستلام',done:'تم التسليم'};
@@ -539,5 +654,5 @@ async function photoGo(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)r
  }catch(e){alert('معرفتش أقرأ الصورة. جرب صورة أوضح أو تأكد من النت.')}
  b.disabled=false;b.textContent='📷 إضافة فاتورة من صورة'}
 
-draw();
+draw();debtAlertCheck();
 </script></body></html>
