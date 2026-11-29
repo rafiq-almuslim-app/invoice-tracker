@@ -171,10 +171,10 @@ function drawGlobal(){
   <div class="act"><div><label>الكمية</label><input id="sq${idx}" type="number" inputmode="decimal" value="${g[k].q}"></div>
   <div><label>مبلغ التسليم (للكمية دي)</label><input id="sa${idx}" type="number" inputmode="decimal" placeholder="المبلغ"></div>
   <button class="bd" onclick="stockAct(decodeURIComponent('${encodeURIComponent(k)}'),'d',${idx})">تم التسليم</button><button class="br" onclick="stockAct(decodeURIComponent('${encodeURIComponent(k)}'),'r',${idx})">رفض</button></div></div>`).join(''):'<div style="color:#778">لا يوجد</div>';
- let sg='';for(let x=0;x<keys.length;x++)for(let y=x+1;y<keys.length;y++){const a=keys[x],b=keys[y];
+ let sgh='';for(let x=0;x<keys.length;x++)for(let y=x+1;y<keys.length;y++){const a=keys[x],b=keys[y];
   if(!db.no.includes(a+'|'+b)&&near(a,b)){const ea=encodeURIComponent(a),eb=encodeURIComponent(b);
-  sg+=`<div class="sug">ده نفس الصنف؟<br><b>${esc(g[a].name)}</b> و <b>${esc(g[b].name)}</b><br><button class="sbtn" onclick="merge(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">أيوه، اجمعهم</button><button class="sbtn g" onclick="dismiss(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">لا</button></div>`}}
- $('sug').innerHTML=sg}
+  sgh+=`<div class="sug">ده نفس الصنف؟<br><b>${esc(g[a].name)}</b> و <b>${esc(g[b].name)}</b><br><button class="sbtn" onclick="merge(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">أيوه، اجمعهم</button><button class="sbtn g" onclick="dismiss(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">لا</button></div>`}}
+ $('sug').innerHTML=sgh}
 
 
 
@@ -244,7 +244,7 @@ function draw(){const c=cur();
 
 let IMP=null;
 function impOpen(d){IMP={date:d.date||'',net:d.net,prev:d.prev??null,paid:d.paid??null,bal:d.bal??null,adj:true,items:(d.items||[]).map(x=>({n:x[0],q:x[1],p:x[2]}))};
- IMP.rt=(d.net!=null&&num(d.net)<0)||IMP.items.some(x=>num(x.q)<0||num(x.p)<0);if(IMP.rt){IMP.items.forEach(x=>{x.q=Math.abs(num(x.q));x.p=Math.abs(num(x.p))});if(IMP.net!=null)IMP.net=Math.abs(num(IMP.net))}
+ IMP.rt=(d.net!=null&&num(d.net)<0)||IMP.items.some(x=>num(x.q)<0||num(x.p)<0);if(!IMP.rt&&IMP.prev!=null&&IMP.bal!=null){const nn=Math.abs(d.net!=null?num(d.net):IMP.items.reduce((a,x)=>a+num(x.q)*num(x.p),0)),pd=num(IMP.paid);if(Math.abs(num(IMP.prev)-nn-pd-num(IMP.bal))<1&&Math.abs(num(IMP.prev)+nn-pd-num(IMP.bal))>=1)IMP.rt=true;}if(IMP.rt){IMP.items.forEach(x=>{x.q=Math.abs(num(x.q));x.p=Math.abs(num(x.p))});if(IMP.net!=null)IMP.net=Math.abs(num(IMP.net))}
  $('i_rt').checked=!!IMP.rt;
  $('i_date').value=IMP.date;$('i_prev').value=IMP.prev??'';$('i_paid').value=IMP.paid??'';$('i_bal').value=IMP.bal??'';impDraw();$('imp').classList.add('on')}
 function impDraw(){$('i_rows').innerHTML=IMP.items.map((x,i)=>`<div class="ir"><input value="${esc(x.n)}" onchange="IMP.items[${i}].n=this.value"><input type="number" value="${esc(x.q)}" onchange="IMP.items[${i}].q=this.value;impChk()"><input type="number" value="${esc(x.p)}" onchange="IMP.items[${i}].p=this.value;impChk()"><button class="sm" onclick="IMP.items.splice(${i},1);impDraw()">🗑</button></div>`).join('');impChk()}
