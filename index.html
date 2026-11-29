@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title>
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.0">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -52,7 +52,24 @@ body{padding-bottom:74px}
 .drow{background:#f3faf5;border:1px solid #b6dfc1;border-radius:8px;padding:8px;margin-bottom:6px}
 .rrow .l,.drow .l{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ihd{font-weight:700;margin:12px 0 6px;font-size:14px;color:#345}
-@media print{header,.noprint{display:none}}
+.qbadge{flex:none;width:54px;text-align:center;background:#1f4e79;color:#fff;border-radius:10px;padding:6px 2px;font-size:20px;font-weight:800;line-height:1.15}
+.qbadge small{display:block;font-size:10px;font-weight:400;opacity:.85}
+.rcp{padding:16px;background:#fff;border-radius:10px;max-width:520px;margin:auto}
+.rcp table{width:100%;font-size:14px;border-collapse:collapse}
+.rcp td{padding:3px 0;text-align:right;vertical-align:top}
+.rcp td.k{color:#667;width:38%}
+.rcp .rh{text-align:center;border-bottom:2px dashed #1f4e79;padding-bottom:8px;margin-bottom:8px}
+.rcp .rno{text-align:center;margin:6px 0 10px}
+.rcp .rno b{display:block;font-size:38px;font-weight:800;line-height:1;color:#1f4e79}
+.rcp .rf{margin-top:10px;border-top:2px dashed #1f4e79;padding-top:8px;font-size:12px;color:#556;text-align:center}
+@page{margin:10mm}
+@media print{
+ header,.noprint{display:none!important}
+ body.printing .wrap,body.printing .nav,body.printing .ov:not(#rprt){display:none!important}
+ body.printing #rprt{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ body.printing #rprt .rcp{box-shadow:none;border:0;max-width:100%}
+ body.printing{background:#fff!important}
+}
 </style></head><body>
 <header><span id="ttl">📱 مكة لخدمات المحمول</span><span class="noprint"><button class="sbtn" id="cloudbtn" onclick="syncOpen()">☁ مزامنة</button></span></header>
 <div class="ov" id="syn"><div class="box"><h3>☁ مزامنة بين الأجهزة</h3>
@@ -68,6 +85,29 @@ body{padding-bottom:74px}
 <button class="sbtn g" onclick="impAdd()">+ صف</button></div>
 <div id="i_chk"></div>
 <div style="margin-top:8px"><button class="bd" onclick="impSave()">حفظ الفاتورة</button> <button class="br" onclick="impCancel()">إلغاء</button></div></div></div>
+<div class="ov" id="rcf"><div class="box"><h3 id="rcf_t">➕ استلام جهاز جديد</h3>
+<div class="head">
+<div><label>اسم العميل</label><input id="rcf_cn" placeholder="اسم العميل"></div>
+<div><label>رقم الموبايل</label><input id="rcf_cp" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+<div><label>نوع الجهاز</label><input id="rcf_dv" placeholder="مثال: سامسونج A12"></div>
+<div><label>السعر (ج.م)</label><input id="rcf_pr" type="number" inputmode="decimal" placeholder="السعر"></div>
+</div>
+<div style="margin-top:8px"><label>العطل / الشغل المطلوب</label><input id="rcf_nt" placeholder="مثال: شاشة مكسورة"></div>
+<div style="margin-top:8px"><label>نوع الصيانة</label><select id="rcf_k"><option value="t">تاتش</option><option value="b">زراير</option></select></div>
+<div style="margin-top:8px" id="rcf_phw"><label>صورة الجهاز (اختياري)</label><input id="rcf_ph" type="file" accept="image/*"></div>
+<div style="margin-top:10px"><button class="bd" onclick="repSave()">حفظ واستلام</button> <button class="br" onclick="repFormClose()">إلغاء</button></div>
+</div></div>
+
+<div class="ov" id="rprt"><div class="box rcp" id="rprt_paper"></div>
+<div class="noprint" style="max-width:520px;margin:8px auto 0;text-align:center"><button class="bd" onclick="repPrint()">🖨 طباعة</button> <button class="tb" onclick="repCopyR()">📋 نسخ النص</button> <button class="br" onclick="repCloseR()">إغلاق</button></div></div>
+
+<div class="ov" id="rmsg"><div class="box"><h3>📩 رسالة للعميل</h3>
+<div id="rmsg_to" style="font-size:13px;color:#445;margin-bottom:6px"></div>
+<textarea id="rmsg_tx" rows="6" style="width:100%;padding:9px;border:1px solid #9aa7b5;border-radius:5px;font-family:inherit;font-size:15px;line-height:1.5"></textarea>
+<div style="margin-top:8px"><button class="bd" onclick="repWa()">واتساب</button> <button class="tb" onclick="repSms()">SMS من موبايل المحل</button> <button class="tb g" onclick="repCopyM()">نسخ النص</button> <button class="br" onclick="repMsgClose()">إغلاق</button></div>
+<div id="rmsg_hint" style="font-size:12px;color:#667;margin-top:8px;line-height:1.6"></div>
+</div></div>
+
 <div class="wrap">
 <div class="scr" id="s_home"><div class="tiles">
 <button class="tile t1" onclick="go('inv')"><i>🧾</i>الفواتير<small id="h1"></small></button>
@@ -120,7 +160,7 @@ body{padding-bottom:74px}
 <div class="scr" id="s_del"><div class="box"><h3>✅ تم التسليم</h3><div class="sum">
 <div class="card">المبلغ الأساسي<b id="d_cost"></b></div><div class="card">الإجمالي (بعد الربح)<b id="d_sell"></b></div>
 <div class="card">الربح<b id="d_pf"></b></div><div class="card">نسبة الربح %<b id="d_pct"></b></div></div></div><div id="dels"></div></div>
-<div class="scr" id="s_rep"><input id="devn" placeholder="اسمك (بيظهر في إشعارات باقي الفنيين)" onchange="setDev(this.value)" style="margin-bottom:8px"><div class="chips" id="repk" style="margin-bottom:8px"></div><button class="big" id="repadd" onclick="$('repin').click()">📷 إضافة صورة</button><input type="file" id="repin" accept="image/*" style="display:none" onchange="repAdd(this)">
+<div class="scr" id="s_rep"><input id="devn" placeholder="اسمك (بيظهر في إشعارات باقي الفنيين)" onchange="setDev(this.value)" style="margin-bottom:8px"><div class="chips" id="repk" style="margin-bottom:8px"></div><button class="big" id="repadd" onclick="repFormOpen()">➕ استلام جهاز جديد</button><button class="big g" style="padding:9px;font-size:14px" onclick="$('repin').click()">📷 إضافة صورة بس</button><input type="file" id="repin" accept="image/*" style="display:none" onchange="repAdd(this)">
 <div class="chips" id="repf"></div><div id="reps"></div></div>
 </div>
 <div class="nav noprint" id="nav">
@@ -132,7 +172,7 @@ const K='invoices_v2',$=id=>document.getElementById(id);
 const blank=()=>({no:'',date:new Date().toLocaleDateString('en-GB'),cust:'',code:'',items:[newItem()]});
 function newItem(){return{n:'',q:1,p:'',mv:[]}}
 let db=JSON.parse(localStorage.getItem(K)||'null')||{cur:0,list:[blank()]};
-db.open=db.open||0;db.rep=db.rep||[];db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];
+db.open=db.open||0;db.rep=db.rep||[];db.pay=db.pay||[];db.alias=db.alias||{};db.no=db.no||[];db.repq=db.repq||0;
 const cur=()=>db.list[db.cur],save=(remote)=>{if(!remote){db.ts=Date.now();stamp(db,true)};localStorage.setItem(K,JSON.stringify(db));if(!remote)syncSoon()};
 const num=v=>parseFloat(v)||0,f=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -235,7 +275,7 @@ function draw(){const c=cur();
  /* home */
  const pc=db.list.reduce((a,x)=>a+x.items.filter(it=>remain(it)>0&&(it.n||it.p)).length,0),sk=Object.keys(stockGroups()).length;
  $('h1').textContent=db.list.filter(x=>x.items.some(i=>i.n||i.p)).length+' فاتورة | '+pc+' صنف مفتوح';$('h2').textContent=R.length?R.length+' صنف | '+f(rt):'لا يوجد';
- $('h3').textContent=sk+' صنف';$('h6').textContent='تاتش '+db.rep.filter(r=>(r.k||'t')==='t').length+' | زراير '+db.rep.filter(r=>r.k==='b').length;$('h5').textContent=D.length?D.length+' عملية | '+f(ds):'لا يوجد';
+ $('h3').textContent=sk+' صنف';$('h6').textContent='تاتش '+db.rep.filter(r=>(r.k||'t')==='t').length+' | زراير '+db.rep.filter(r=>r.k==='b').length+(db.rep.filter(r=>r.st!=='done'&&r.ph==='ready').length?' | جاهز '+db.rep.filter(r=>r.st!=='done'&&r.ph==='ready').length:'');$('h5').textContent=D.length?D.length+' عملية | '+f(ds):'لا يوجد';
  $('h4').textContent='الرصيد '+$('a_bal').textContent;if($('q_s').value)srch()}
 
 let IMP=null;
@@ -293,14 +333,14 @@ function mergeDb(a,b){
  const mvm=(x,y)=>{const w={...pick(x,y)};if(x.done||y.done)w.done=true;return w};
  const itm=(x,y)=>{const w={...pick(x,y)};w.mv=byU(x.mv,y.mv,'u',mvm);return w};
  const inv=(x,y)=>{const w={...pick(x,y)};w.items=byU(x.items,y.items,'u',itm);return w};
- const repm=(x,y)=>{const w={...pick(x,y)};const ys=(y.smt||0)>(x.smt||0),yn=(y.nmt||0)>(x.nmt||0);w.st=ys?y.st:x.st;if(ys){w.sby=y.sby;w.sts=y.sts}else{w.sby=x.sby;w.sts=x.sts};w.smt=ys?y.smt:x.smt;w._s=w.st;w.note=yn?y.note:x.note;w.nmt=yn?y.nmt:x.nmt;w._n=w.note;return w};
+ const repm=(x,y)=>{const w={...pick(x,y)};if(!w.no)w.no=x.no||y.no;if(!w.ph)w.ph=x.ph||y.ph;if(!w.cn)w.cn=x.cn||y.cn;if(!w.cp)w.cp=x.cp||y.cp;if(!w.dv)w.dv=x.dv||y.dv;const ys=(y.smt||0)>(x.smt||0),yn=(y.nmt||0)>(x.nmt||0);w.st=ys?y.st:x.st;if(ys){w.sby=y.sby;w.sts=y.sts}else{w.sby=x.sby;w.sts=x.sts};w.smt=ys?y.smt:x.smt;w._s=w.st;w.note=yn?y.note:x.note;w.nmt=yn?y.nmt:x.nmt;w._n=w.note;return w};
  const curU=(a.list[a.cur]||{}).u;
  let list=byU(a.list,b.list,'u',inv);
  if(list.length>1)list=list.filter(v=>!blankInv(v));
  if(!list.length)list=[{id:0,date:a.list[0]?a.list[0].date:'',items:[{n:'',q:1,p:'',mv:[]}]}];
  list.sort((x,y)=>(x.id-y.id)||String(x.u).localeCompare(String(y.u)));
  const o={...a};
- o.list=list;o.pay=byU(a.pay,b.pay,'u',pick);o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));
+ o.list=list;o.pay=byU(a.pay,b.pay,'u',pick);o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));
  if((b.omt||0)>(a.omt||0)){o.open=b.open;o.omt=b.omt;o._oh=b._oh}
  o.alias={...(b.alias||{}),...(a.alias||{})};o.no=[...new Set([...(b.no||[]),...(a.no||[])])];
  o.seq=Math.max(a.seq||0,b.seq||0,...list.map(v=>v.id||0));o.del=del;o.v=1;o.ts=Math.max(a.ts||0,b.ts||0);
@@ -336,7 +376,7 @@ function setDev(v){localStorage.setItem('devname',v.trim());pushCfg()}
 function toast(t){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#1a3a5c;color:#fff;padding:14px;font-size:16px;font-weight:bold;text-align:center;box-shadow:0 2px 10px #0006;transition:transform .25s;transform:translateY(-120%)';b.onclick=()=>b.style.transform='translateY(-120%)';document.body.appendChild(b)}
  b.textContent=t;b.style.transform='translateY(0)';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}clearTimeout(b._t);b._t=setTimeout(()=>b.style.transform='translateY(-120%)',7000)}
 function repEvents(old,nw){(nw||[]).forEach(r=>{const o=(old||[]).find(x=>x.id===r.id),kk=(r.k==='b'?'زراير':'تاتش');
- if(!o)toast('📥 استلام جهاز ('+kk+')'+(r.by?' بواسطة '+r.by:'')+(r.note?': '+r.note:''));
+ if(!o)toast('📥 استلام جهاز رقم '+(r.no||'')+' ('+kk+')'+(r.cn?' — '+r.cn:'')+(r.by?' بواسطة '+r.by:'')+(r.note?': '+r.note:''));
  else if(o.st!==r.st)toast((r.st==='done'?'✅ تسليم جهاز (':'↩ رجع جهاز عندنا (')+kk+')'+(r.sby?' بواسطة '+r.sby:'')+(r.note?': '+r.note:''))})}
 /* near-realtime: tiny "changed" ping over Supabase Realtime broadcast (no data inside), then pull */
 let ws=null,wsJoined=false,wsHB=null;
@@ -384,7 +424,7 @@ async function photoSync(){if(!sh)return;
 async function compress(f){const bm=await createImageBitmap(f);const k=Math.min(1,900/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.6)}
 async function repAdd(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  try{const v=await compress(f),id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await pPut(id,v);
-  db.rep.unshift({id,ts:Date.now(),note:'',st:'mine',k:repK,by:DN()});qset('ph_up',[...qget('ph_up'),id]);save();draw();photoSync();fcmSend('new',id)}
+  db.rep.unshift({id,ts:Date.now(),note:'',st:'mine',ph:'in',k:repK,by:DN(),no:repNextNo(),cn:'',cp:'',dv:'',pr:''});qset('ph_up',[...qget('ph_up'),id]);save();draw();photoSync();fcmSend('new',id)}
  catch(e){alert('معرفتش أضيف الصورة')}}
 function repSt(id,st){const r=db.rep.find(x=>x.id===id);if(r&&r.st!==st){r.st=st;r.sby=DN();r.sts=Date.now();save();draw();fcmSend('st',id)}}
 function repNote(id,v){const r=db.rep.find(x=>x.id===id);if(r){r.note=v;save()}}
@@ -393,15 +433,102 @@ function repF_(v){repF=v;draw()}
 function repBig(id){pGet(id).then(v=>{if(!v)return;const w=document.createElement('div');w.className='ov on';w.style.cssText+=';display:block;text-align:center';w.innerHTML='<img src="'+v+'" style="max-width:100%;max-height:92vh;border-radius:8px">';w.onclick=()=>w.remove();document.body.appendChild(w)})}
 function drawRep(){const all=db.rep.filter(r=>(r.k||'t')===repK),m=all.filter(r=>r.st==='mine').length,d=all.filter(r=>r.st==='done').length;
  $('repk').innerHTML=['t','b'].map(k=>{const n=db.rep.filter(r=>(r.k||'t')===k).length;return `<button class="big ${repK===k?'':'g'}" style="flex:1;margin:0;padding:11px" onclick="repK_('${k}')">${KN[k]} (${n})</button>`}).join('');
- $('repk').style.cssText='display:flex;gap:8px';$('repadd').textContent='📷 إضافة صورة في '+KN[repK];
- $('repf').innerHTML=[['all','الكل ('+all.length+')'],['mine','لسه عندي ('+m+')'],['done','اتسلمت ('+d+')']].map(([k,t])=>`<button class="chip ${repF===k?'g':''}" style="border:0;padding:8px 14px;font-size:14px" onclick="repF_('${k}')">${t}</button>`).join('');
- const L=all.filter(r=>repF==='all'||r.st===repF);
- $('reps').innerHTML=L.length?L.map(r=>`<div class="item ${r.st==='done'?'done':''}" style="${r.st==='mine'?'border-color:#e6c670;background:#fffaf0':''}"><div style="display:flex;gap:10px"><img data-p="${r.id}" onclick="repBig('${r.id}')" style="width:110px;height:110px;object-fit:cover;border-radius:8px;background:#dde;flex:none" alt=""><div style="flex:1"><div style="font-size:12px;color:#667">${new Date(r.ts).toLocaleDateString('en-GB')}</div><input placeholder="ملاحظة قصيرة (اختياري)" value="${esc(r.note)}" onchange="repNote('${r.id}',this.value)" style="margin:4px 0"><div class="chips"><span class="chip ${r.st==='done'?'g':'s'}">${r.st==='done'?'✓ اتسلّمت':'لسه عندي'}</span></div></div></div>
- <div class="act" style="grid-template-columns:1fr 1fr auto"><button class="bd" onclick="repSt('${r.id}','done')">✓ صح (اتسلّمت)</button><button class="br" onclick="repSt('${r.id}','mine')">✗ غلط (لسه عندي)</button><button class="sm" onclick="repDel('${r.id}')">🗑</button></div></div>`).join(''):'<div style="color:#778;text-align:center;padding:14px">مفيش صور</div>';
+ $('repk').style.cssText='display:flex;gap:8px';$('repadd').textContent='➕ استلام جهاز جديد ('+KN[repK]+')';
+ $('repf').innerHTML=[['all','الكل ('+all.length+')'],['mine','لسه عندنا ('+m+')'],['done','اتسلمت ('+d+')']].map(([k,t])=>`<button class="chip ${repF===k?'g':''}" style="border:0;padding:8px 14px;font-size:14px" onclick="repF_('${k}')">${t}</button>`).join('');
+ const L=all.filter(r=>repF==='all'||(repF==='mine'?r.st!=='done':r.st===repF));
+ $('reps').innerHTML=L.length?L.map(r=>{const ph=r.st==='done'?'done':(r.ph||'in');
+  const cb=(k,t)=>`<button class="chip" style="border:1px solid ${ph===k?'#1f4e79':'#c5ceda'};padding:6px 10px;font-size:13px;${ph===k?'background:#1f4e79;color:#fff':''}" onclick="${k==='done'?'repDeliver':'repPh'}('${r.id}'${k==='done'?'':`,'${k}'`})">${t}</button>`;
+  return `<div class="item ${r.st==='done'?'done':''}" style="${r.st==='done'?'':(ph==='ready'?'border-color:#9ad3a8;background:#f3faf5':'border-color:#e6c670;background:#fffaf0')}">
+  <div style="display:flex;gap:8px;align-items:flex-start">
+   <div class="qbadge"><small>رقم</small>${r.no||'—'}</div>
+   <div style="flex:1;min-width:0">
+    <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b style="font-size:16px">${esc(r.cn||'بدون اسم')}</b><span class="chip ${ph==='done'||ph==='ready'?'g':'s'}">${PHN[ph]}</span></div>
+    <div style="font-size:13px;color:#334;margin-top:2px">${esc(r.dv||'جهاز')}${num(r.pr)?' — '+f(num(r.pr))+' ج.م':''}</div>
+    ${r.note?`<div style="font-size:12px;color:#667;margin-top:2px">${esc(r.note)}</div>`:''}
+    ${r.cp?`<div style="font-size:12px;color:#667;margin-top:2px">📞 ${esc(r.cp)}</div>`:''}
+    <div style="font-size:11px;color:#889;margin-top:3px">${new Date(r.ts).toLocaleDateString('en-GB')}${r.by?' • '+esc(r.by):''}</div>
+   </div>
+   <img data-p="${r.id}" onclick="repBig('${r.id}')" style="width:62px;height:62px;object-fit:cover;border-radius:8px;background:#dde;flex:none;display:none" alt="">
+  </div>
+  <div class="chips" style="margin-top:8px">${cb('in','استلمناه')}${cb('rep','اتصلح')}${cb('ready','جاهز للاستلام')}${cb('done','تم التسليم')}</div>
+  <div class="act" style="grid-template-columns:1fr 1fr 1fr auto">
+   <button class="tb" onclick="repReceipt('${r.id}')">🧾 إيصال</button>
+   <button class="tb g" onclick="repMsgOpen('${r.id}')">📩 رسالة</button>
+   <button class="tb g" onclick="repFormOpen('${r.id}')">✏️ تعديل</button>
+   <button class="sm" onclick="repDel('${r.id}')">🗑</button>
+  </div></div>`}).join(''):'<div style="color:#778;text-align:center;padding:14px">مفيش أجهزة</div>';
  document.querySelectorAll('img[data-p]').forEach(async im=>{const id=im.dataset.p;let v=await pGet(id);
   if(!v&&sh){try{const r=await fetch(PH+'?select=img&code=eq.'+sh+'&id=eq.'+id,{headers:H()});const a=await r.json();if(a[0]){v=a[0].img;await pPut(id,v)}}catch(e){}}
-  if(v)im.src=v})}
+  if(v){im.src=v;im.style.display='block'}})}
 
+/* ===== إيصال ورسائل الصيانة (v5.0) ===== */
+const PHN={in:'استلمناه',rep:'اتصلح',ready:'جاهز للاستلام',done:'تم التسليم'};
+var RCF=null,RMSG=null;
+function repNextNo(){const mx=db.rep.reduce((a,r)=>Math.max(a,num(r.no)||0),0);db.repq=Math.max(num(db.repq)||0,mx)+1;return db.repq}
+function intlPhone(p){let d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0')d='20'+d.slice(1);else if(d.length===10&&d.charAt(0)==='1')d='20'+d;return d}
+function repFormOpen(id){RCF=id||null;const r=id?db.rep.find(x=>x.id===id):null;
+ $('rcf_t').textContent=r?('✏️ تعديل جهاز رقم '+(r.no||'')):'➕ استلام جهاز جديد';
+ $('rcf_cn').value=r?(r.cn||''):'';$('rcf_cp').value=r?(r.cp||''):'';$('rcf_dv').value=r?(r.dv||''):'';
+ $('rcf_pr').value=r?(r.pr==null?'':r.pr):'';$('rcf_nt').value=r?(r.note||''):'';$('rcf_k').value=r?(r.k||repK):repK;
+ $('rcf_ph').value='';$('rcf_phw').style.display=r?'none':'block';
+ $('rcf').classList.add('on')}
+function repFormClose(){$('rcf').classList.remove('on');RCF=null}
+async function repSave(){
+ const cn=$('rcf_cn').value.trim(),cp=$('rcf_cp').value.trim(),dv=$('rcf_dv').value.trim(),pr=$('rcf_pr').value,nt=$('rcf_nt').value.trim(),k=$('rcf_k').value;
+ if(!cn&&!dv)return alert('اكتب اسم العميل أو نوع الجهاز');
+ if(RCF){const r=db.rep.find(x=>x.id===RCF);if(r){r.cn=cn;r.cp=cp;r.dv=dv;r.pr=pr;r.note=nt;r.k=k;if(!r.no)r.no=repNextNo();if(!r.ph)r.ph='in'}save();draw();repFormClose();return}
+ const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ const r={id,ts:Date.now(),note:nt,st:'mine',ph:'in',k,by:DN(),no:repNextNo(),cn,cp,dv,pr};
+ db.rep.unshift(r);
+ const f=$('rcf_ph').files&&$('rcf_ph').files[0];
+ if(f){try{const v=await compress(f);await pPut(id,v);qset('ph_up',[...qget('ph_up'),id]);photoSync()}catch(e){}}
+ save();draw();repFormClose();fcmSend('new',id);
+ toast('📥 استلام جهاز رقم '+r.no+' — '+(dv||cn));
+ repReceipt(id)}
+function repMsgText(r,ph){ph=ph||(r.st==='done'?'done':(r.ph||'in'));
+ const nm=r.cn?(' يا '+r.cn):'',dv=r.dv||'الجهاز',no=r.no?(' رقم '+r.no):'',pr=num(r.pr)?(' المبلغ: '+f(num(r.pr))+' ج.م.'):'';
+ if(ph==='in')return 'مكة لخدمات المحمول: استلمنا جهازك '+dv+no+nm+'.'+(r.note?(' العطل: '+r.note+'.'):'')+pr+' هنبلغك أول ما يخلص.';
+ if(ph==='rep')return 'مكة لخدمات المحمول: جهازك '+dv+no+nm+' اتصلح.'+pr+' تقدر تستلمه من المحل.';
+ if(ph==='ready')return 'مكة لخدمات المحمول: جهازك '+dv+no+nm+' جاهز للاستلام.'+pr;
+ return 'مكة لخدمات المحمول: تم تسليم جهاز '+dv+no+nm+'. شكراً لثقتك.'}
+function repMsgOpen(id,ph){const r=db.rep.find(x=>x.id===id);if(!r)return;
+ RMSG={id,ph:ph||(r.st==='done'?'done':(r.ph||'in'))};
+ $('rmsg_tx').value=repMsgText(r,RMSG.ph);
+ $('rmsg_to').innerHTML='لـ <b>'+esc(r.cn||'العميل')+'</b>'+(r.cp?(' — '+esc(r.cp)):' <span style="color:#a31f1f">(مفيش رقم مسجل)</span>')+(r.no?(' • جهاز رقم '+r.no):'');
+ $('rmsg_hint').textContent='الرسالة بتتبعت من موبايل المحل: SMS بيفتح تطبيق الرسائل بالرسالة جاهزة، وواتساب بيفتح محادثة العميل بنفس النص. تقدر تعدل النص قبل الإرسال.';
+ $('rmsg').classList.add('on')}
+function repMsgClose(){$('rmsg').classList.remove('on');RMSG=null}
+function repWa(){if(!RMSG)return;const r=db.rep.find(x=>x.id===RMSG.id);const p=intlPhone(r&&r.cp);if(!p)return alert('مفيش رقم موبايل للعميل. اضغط تعديل واكتب الرقم.');
+ window.open('https://wa.me/'+p+'?text='+encodeURIComponent($('rmsg_tx').value),'_blank')}
+function repSms(){if(!RMSG)return;const r=db.rep.find(x=>x.id===RMSG.id);const p=String((r&&r.cp)||'').replace(/[^\d+]/g,'');if(!p)return alert('مفيش رقم موبايل للعميل. اضغط تعديل واكتب الرقم.');
+ const u='sms:'+p+'?body='+encodeURIComponent($('rmsg_tx').value);
+ try{const a=document.createElement('a');a.href=u;document.body.appendChild(a);a.click();a.remove()}catch(e){location.href=u}}
+function copyTx(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('📋 اتنسخ')).catch(()=>copyTxOld(t))}else copyTxOld(t)}
+function copyTxOld(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('📋 اتنسخ')}catch(e){alert('مقدرتش أنسخ، اكتب النص بإيدك')}a.remove()}
+function repCopyM(){copyTx($('rmsg_tx').value)}
+function repReceipt(id){const r=db.rep.find(x=>x.id===id);if(!r)return;const tb=document.getElementById('toast');if(tb)tb.style.transform='translateY(-120%)';
+ const ph=r.st==='done'?'done':(r.ph||'in'),d=new Date(r.ts);
+ $('rprt_paper').innerHTML=`<div class="rh"><div style="font-size:20px;font-weight:800;color:#1f4e79">مكة لخدمات المحمول</div><div style="font-size:13px;color:#556;margin-top:2px">إيصال استلام جهاز — صيانة</div></div>
+ <div class="rno"><div style="font-size:12px;color:#667">رقم الترتيب</div><b>${r.no||'—'}</b><div style="font-size:12px;color:#667;margin-top:4px">${d.toLocaleDateString('en-GB')} — ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div></div>
+ <table>
+ <tr><td class="k">العميل</td><td><b>${esc(r.cn||'—')}</b></td></tr>
+ <tr><td class="k">الموبايل</td><td>${esc(r.cp||'—')}</td></tr>
+ <tr><td class="k">الجهاز</td><td>${esc(r.dv||'—')}</td></tr>
+ <tr><td class="k">نوع الصيانة</td><td>${KN[r.k||'t']}</td></tr>
+ <tr><td class="k">العطل</td><td>${esc(r.note||'—')}</td></tr>
+ <tr><td class="k">السعر التقديري</td><td><b>${num(r.pr)?(f(num(r.pr))+' ج.م'):'—'}</b></td></tr>
+ <tr><td class="k">الحالة</td><td>${PHN[ph]}</td></tr>
+ </table>
+ <div class="rf">احتفظ بالإيصال لاستلام الجهاز — رقم ${r.no||''}</div>`;
+ $('rprt').classList.add('on')}
+function repCloseR(){$('rprt').classList.remove('on')}
+function repCopyR(){const t=$('rprt_paper').innerText;copyTx(t)}
+function repPrint(){document.body.classList.add('printing');setTimeout(()=>{try{window.print()}catch(e){alert('الطباعة مش متاحة على الجهاز ده')}setTimeout(()=>document.body.classList.remove('printing'),1200)},60)}
+function repPh(id,ph){const r=db.rep.find(x=>x.id===id);if(!r)return;if(r.ph===ph&&r.st!=='done')return;
+ r.ph=ph;if(r.st==='done')r.st='mine';r.sby=DN();r.sts=Date.now();save();draw();fcmSend('st',id);repMsgOpen(id,ph)}
+function repDeliver(id){const r=db.rep.find(x=>x.id===id);if(!r)return;
+ if(r.st==='done'){if(!confirm('ترجّع الجهاز كإنه لسه عندنا؟'))return;r.st='mine';r.sby=DN();r.sts=Date.now();save();draw();return}
+ if(!confirm('تسليم الجهاز للعميل؟'))return;r.st='done';r.ph='ready';r.sby=DN();r.sts=Date.now();save();draw();fcmSend('st',id);repMsgOpen(id,'done')}
 function photoPick(){if(!sh){alert('فعّل المزامنة الأول (زرار ☁) عشان قراءة الصور تشتغل.');return}$('photoin').click()}
 async function photoGo(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const b=$('photobtn');b.disabled=true;b.textContent='⏳ بقرأ الصورة...';
  try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
