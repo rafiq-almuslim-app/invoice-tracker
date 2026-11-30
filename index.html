@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="5.2">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.3"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -709,4 +709,5 @@ function recHeal(){if(!confirm('هيمسح سجل الحذف ويجمع كل ح�
  snapNow(true);db.del={};localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);if(sh)syncNow();alert('تم مسح سجل الحذف. اعمل مزامنة وشوف الأرقام.');recOpen()}
 
 draw();debtAlertCheck();snapNow(true);bakTick();
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 </script></body></html>
