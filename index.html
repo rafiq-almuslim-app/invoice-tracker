@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="5.3"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.4"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -86,6 +86,7 @@ body{padding-bottom:74px}
 <div class="ov" id="imp"><div class="box"><h3>📷 مراجعة الفاتورة المقروءة من الصورة</h3>
 <div class="head"><div><label>التاريخ</label><input id="i_date"></div><div><label>السابق (من الفاتورة)</label><input id="i_prev" type="number" inputmode="decimal" onchange="IMP.prev=this.value===''?null:num(this.value);impChk()"></div>
 <div><label>المسدد (من الفاتورة)</label><input id="i_paid" type="number" inputmode="decimal" onchange="IMP.paid=this.value===''?null:num(this.value);impChk()"></div><div><label>الرصيد الحالي (من الفاتورة)</label><input id="i_bal" type="number" inputmode="decimal" onchange="IMP.bal=this.value===''?null:num(this.value);impChk()"></div></div>
+<label style="display:flex;gap:8px;align-items:center;color:#a31f1f;font-weight:700;margin-top:8px"><input id="i_rt" type="checkbox" style="width:auto" onchange="IMP.rt=this.checked;impChk()"> فاتورة مرتجع (قيمتها تتخصم من الحساب)</label>
 <div style="margin-top:8px"><div class="ir" style="font-size:12px;color:#667"><span>الصنف</span><span>الكمية</span><span>السعر</span><span></span></div><div id="i_rows"></div>
 <button class="sbtn g" onclick="impAdd()">+ صف</button></div>
 <div id="i_chk"></div>
@@ -160,6 +161,7 @@ body{padding-bottom:74px}
 <div class="noprint"><button class="tb g" onclick="backList()">← الفواتير</button><button class="tb" onclick="addRow()">+ إضافة صنف</button><button class="tb g" onclick="window.print()">طباعة</button><button class="tb red" onclick="delInv()">حذف الفاتورة</button></div>
 <div class="box"><div class="head">
 <div><label>رقم الفاتورة</label><input id="no" readonly style="background:#eef1f5"></div><div><label>التاريخ</label><input id="date"></div></div></div>
+<div class="box" style="padding:8px"><label style="display:flex;gap:8px;align-items:center;color:#a31f1f;font-weight:700"><input id="rtc" type="checkbox" style="width:auto" onchange="setRt(this.checked)"> فاتورة مرتجع (قيمتها تتخصم من الحساب)</label></div>
 <div id="items"></div>
 <div class="box"><h3>ملخص الفاتورة</h3><div class="sum">
 <div class="card">إجمالي الفاتورة الأصلي<b id="s_all"></b></div>
@@ -235,9 +237,10 @@ function dismiss(a,b){db.no.push(a+'|'+b);save();draw()}
 function addPay(){const a=num($('p_amt').value);if(a<=0)return alert('اكتب المبلغ');
  db.pay.push({amt:a,date:$('p_date').value,note:$('p_note').value});save();draw()}
 function delPay(i){if(!confirm('تحذف الدفعة؟'))return;db.pay.splice(i,1);save();draw()}
-const invNet=inv=>inv.items.reduce((a,it)=>a+(num(it.q)-it.mv.filter(m=>m.t==='r'&&m.done).reduce((x,m)=>x+num(m.q),0))*num(it.p),0);
+const sg=inv=>inv&&inv.rt?-1:1;
+const invNet=inv=>sg(inv)*inv.items.reduce((a,it)=>a+(num(it.q)-it.mv.filter(m=>m.t==='r'&&m.done).reduce((x,m)=>x+num(m.q),0))*num(it.p),0);
 function drawGlobal(){
-  let all=0,rj=0,dc=0,ds=0;db.list.forEach(inv=>inv.items.forEach(it=>{const p=num(it.p);all+=num(it.q)*p;it.mv.forEach(m=>{if(m.t==='r'){if(m.done)rj+=num(m.q)*p}else{dc+=num(m.q)*p;ds+=num(m.amt)}})}));
+  let all=0,rj=0,dc=0,ds=0;db.list.forEach(inv=>{const g=sg(inv);inv.items.forEach(it=>{const p=num(it.p);all+=g*num(it.q)*p;it.mv.forEach(m=>{if(m.t==='r'){if(m.done)rj+=g*num(m.q)*p}else if(!inv.rt){dc+=num(m.q)*p;ds+=num(m.amt)}})})});
  const paid=db.pay.reduce((a,p)=>a+num(p.amt),0),net=all-rj,bal=num(db.open)+net-paid;
  $('open').value=db.open||'';$('a_all').textContent=f(all);$('a_rej').textContent=f(rj);$('a_net').textContent=f(net);$('a_pay').textContent=f(paid);$('a_bal').textContent=f(bal);
  $('b_sell').textContent=f(ds);$('b_cost').textContent=f(dc);$('b_pf').textContent=f(ds-dc);$('b_pf').className=ds-dc>=0?'pos':'neg';$('b_pct').textContent=(dc?f((ds-dc)/dc*100):0)+'%';
@@ -249,10 +252,10 @@ function drawGlobal(){
   <div class="act"><div><label>الكمية</label><input id="sq${idx}" type="number" inputmode="decimal" value="${g[k].q}"></div>
   <div><label>مبلغ التسليم (للكمية دي)</label><input id="sa${idx}" type="number" inputmode="decimal" placeholder="المبلغ"></div>
   <button class="bd" onclick="stockAct(decodeURIComponent('${encodeURIComponent(k)}'),'d',${idx})">تم التسليم</button><button class="br" onclick="stockAct(decodeURIComponent('${encodeURIComponent(k)}'),'r',${idx})">رفض</button></div></div>`).join(''):'<div style="color:#778">لا يوجد</div>';
- let sg='';for(let x=0;x<keys.length;x++)for(let y=x+1;y<keys.length;y++){const a=keys[x],b=keys[y];
+ let sgh='';for(let x=0;x<keys.length;x++)for(let y=x+1;y<keys.length;y++){const a=keys[x],b=keys[y];
   if(!db.no.includes(a+'|'+b)&&near(a,b)){const ea=encodeURIComponent(a),eb=encodeURIComponent(b);
-  sg+=`<div class="sug">ده نفس الصنف؟<br><b>${esc(g[a].name)}</b> و <b>${esc(g[b].name)}</b><br><button class="sbtn" onclick="merge(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">أيوه، اجمعهم</button><button class="sbtn g" onclick="dismiss(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">لا</button></div>`}}
- $('sug').innerHTML=sg}
+  sgh+=`<div class="sug">ده نفس الصنف؟<br><b>${esc(g[a].name)}</b> و <b>${esc(g[b].name)}</b><br><button class="sbtn" onclick="merge(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">أيوه، اجمعهم</button><button class="sbtn g" onclick="dismiss(decodeURIComponent('${ea}'),decodeURIComponent('${eb}'))">لا</button></div>`}}
+ $('sug').innerHTML=sgh}
 
 
 
@@ -271,6 +274,7 @@ function newInv(){const x=blank();x.id=++db.seq;db.list.push(x);db.cur=db.list.l
 function delInv(){if(!confirm('تحذف الفاتورة دي؟'))return;db.list.splice(db.cur,1);if(!db.list.length)db.list.push(blank());db.cur=0;view='list';save();draw()}
 function addRow(){cur().items.push(newItem());save();draw()}
 function rmRow(i){if(!confirm('تحذف الصنف؟'))return;cur().items.splice(i,1);save();draw()}
+function setRt(v){cur().rt=v?1:0;save();draw()}
 function setF(i,k,v){cur().items[i][k]=v;save();draw()}
 function act(i,t){const it=cur().items[i],rem=remain(it);const q=num($('q'+i).value),a=$('a'+i).value;
  if(q<=0)return alert('اكتب الكمية');if(q>rem)return alert('الكمية أكبر من المتبقي ('+rem+')');
@@ -285,7 +289,7 @@ function draw(){const c=cur();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===scr));$('ttl').textContent=TT[scr];
  /* invoices */
  $('inv_list').style.display=view==='list'?'block':'none';$('inv_det').style.display=view==='det'?'block':'none';
- $('invs').innerHTML=db.list.map((x,i)=>{const pend=x.items.filter(it=>remain(it)>0&&(it.n||it.p)).length;return `<button class="icard ${pend?'':'fin'}" onclick="openInv(${i})"><b>${invTitle(x)}</b><small>${pend?pend+' صنف مفتوح':'كل الأصناف خلصت ✔'}</small></button>`}).reverse().join('');
+ $('invs').innerHTML=db.list.map((x,i)=>{const pend=x.items.filter(it=>remain(it)>0&&(it.n||it.p)).length;return `<button class="icard ${pend?'':'fin'}" onclick="openInv(${i})"><b>${x.rt?'↩ مرتجع | ':''}${invTitle(x)}</b><small>${pend?pend+' صنف مفتوح':'كل الأصناف خلصت ✔'}</small></button>`}).reverse().join('');
  $('no').value=c.id;$('date').value=c.date||'';
  const pending=c.items.map((it,i)=>({it,i})).filter(o=>remain(o.it)>0);
  $('items').innerHTML=(pending.length?'':'<div class="okm">كل أصناف الفاتورة دي اتسلّمت أو اترفضت. شوفها في تم التسليم أو مردود المشتريات.</div>')+pending.map(({it,i})=>{const t=num(it.q)*num(it.p),dq=sumQ(it,'d'),rq=sumQ(it,'r'),rem=remain(it);
@@ -299,7 +303,7 @@ function draw(){const c=cur();
  <div><label>مبلغ التسليم (للكمية دي)</label><input id="a${i}" type="number" inputmode="decimal" placeholder="المبلغ"></div>
  <button class="bd" onclick="act(${i},'d')">✓ تم التسليم</button><button class="br" onclick="act(${i},'r')">✕ رفض</button></div></div>`}).join('');
  let all=0,cost=0,sell=0;
- c.items.forEach(it=>{const p=num(it.p);all+=num(it.q)*p;it.mv.forEach(m=>{if(m.t==='d'){cost+=num(m.q)*p;sell+=num(m.amt)}})});
+ c.items.forEach(it=>{const p=num(it.p);all+=sg(c)*num(it.q)*p;it.mv.forEach(m=>{if(m.t==='d'){cost+=num(m.q)*p;sell+=num(m.amt)}})});if($('rtc'))$('rtc').checked=!!c.rt;
  const pf=sell-cost;
  $('s_all').textContent=f(all);$('s_cost').textContent=f(cost);$('s_sell').textContent=f(sell);$('s_net').textContent=f(invNet(c));
  $('s_profit').textContent=f(pf);$('s_profit').className=pf>=0?'pos':'neg';$('s_pct').textContent=(cost?f(pf/cost*100):0)+'%';$('s_pct').className=pf>=0?'pos':'neg';
@@ -321,13 +325,15 @@ function draw(){const c=cur();
 
 let IMP=null;
 function impOpen(d){IMP={date:d.date||'',net:d.net,prev:d.prev??null,paid:d.paid??null,bal:d.bal??null,adj:true,items:(d.items||[]).map(x=>({n:x[0],q:x[1],p:x[2]}))};
+ IMP.rt=(d.net!=null&&num(d.net)<0)||IMP.items.some(x=>num(x.q)<0||num(x.p)<0);if(!IMP.rt&&IMP.prev!=null&&IMP.bal!=null){const nn=Math.abs(d.net!=null?num(d.net):IMP.items.reduce((a,x)=>a+num(x.q)*num(x.p),0)),pd=num(IMP.paid);if(Math.abs(num(IMP.prev)-nn-pd-num(IMP.bal))<1&&Math.abs(num(IMP.prev)+nn-pd-num(IMP.bal))>=1)IMP.rt=true;}if(IMP.rt){IMP.items.forEach(x=>{x.q=Math.abs(num(x.q));x.p=Math.abs(num(x.p))});if(IMP.net!=null)IMP.net=Math.abs(num(IMP.net))}
+ $('i_rt').checked=!!IMP.rt;
  $('i_date').value=IMP.date;$('i_prev').value=IMP.prev??'';$('i_paid').value=IMP.paid??'';$('i_bal').value=IMP.bal??'';impDraw();$('imp').classList.add('on')}
 function impDraw(){$('i_rows').innerHTML=IMP.items.map((x,i)=>`<div class="ir"><input value="${esc(x.n)}" onchange="IMP.items[${i}].n=this.value"><input type="number" value="${esc(x.q)}" onchange="IMP.items[${i}].q=this.value;impChk()"><input type="number" value="${esc(x.p)}" onchange="IMP.items[${i}].p=this.value;impChk()"><button class="sm" onclick="IMP.items.splice(${i},1);impDraw()">🗑</button></div>`).join('');impChk()}
 function impAdd(){IMP.items.push({n:'',q:1,p:''});impDraw()}
-function accBal(){let all=0,rj=0;db.list.forEach(inv=>inv.items.forEach(it=>{const p=num(it.p);all+=num(it.q)*p;it.mv.forEach(m=>{if(m.t==='r'&&m.done)rj+=num(m.q)*p})}));return num(db.open)+all-rj-db.pay.reduce((a,p)=>a+num(p.amt),0)}
+function accBal(){let all=0,rj=0;db.list.forEach(inv=>{const g=sg(inv);inv.items.forEach(it=>{const p=num(it.p);all+=g*num(it.q)*p;it.mv.forEach(m=>{if(m.t==='r'&&m.done)rj+=g*num(m.q)*p})})});return num(db.open)+all-rj-db.pay.reduce((a,p)=>a+num(p.amt),0)}
 const firstTime=()=>!db.open&&!db.pay.length&&db.list.every(x=>x.items.every(i=>!i.n&&!i.p&&!i.mv.length));
 function impChk(){const t=IMP.items.reduce((a,x)=>a+num(x.q)*num(x.p),0);let h=`<div class="${IMP.net==null||Math.abs(t-IMP.net)<0.01?'okm':'warn'}">مجموع الأصناف: <b>${f(t)}</b>${IMP.net!=null?' | صافي الفاتورة في الصورة: <b>'+f(IMP.net)+'</b>'+(Math.abs(t-IMP.net)<0.01?' ✔ مطابق':' ⚠ مش مطابق، راجع الأرقام'):''}</div>`;
- if(IMP.prev!=null){const exp=num(IMP.prev)+t-num(IMP.paid);h+=`<div class="${IMP.bal==null||Math.abs(exp-IMP.bal)<0.01?'okm':'warn'}">السابق ${f(num(IMP.prev))} + الفاتورة ${f(t)} - المسدد ${f(num(IMP.paid))} = <b>${f(exp)}</b>${IMP.bal!=null?' | الرصيد في الصورة: <b>'+f(IMP.bal)+'</b>'+(Math.abs(exp-IMP.bal)<0.01?' ✔ مطابق':' ⚠ مش مطابق'):''}</div>`;
+ if(IMP.prev!=null){const exp=num(IMP.prev)+(IMP.rt?-t:t)-num(IMP.paid);h+=`<div class="${IMP.bal==null||Math.abs(exp-IMP.bal)<0.01?'okm':'warn'}">السابق ${f(num(IMP.prev))} ${IMP.rt?'- المرتجع':'+ الفاتورة'} ${f(t)} - المسدد ${f(num(IMP.paid))} = <b>${f(exp)}</b>${IMP.bal!=null?' | الرصيد في الصورة: <b>'+f(IMP.bal)+'</b>'+(Math.abs(exp-IMP.bal)<0.01?' ✔ مطابق':' ⚠ مش مطابق'):''}</div>`;
   if(!firstTime()){const ab=accBal(),df=ab-num(IMP.prev);if(Math.abs(df)>=0.01)h+=`<div class="warn">حسابك في البرنامج قبل الفاتورة دي: <b>${f(ab)}</b> والسابق في الصورة: <b>${f(num(IMP.prev))}</b> (فرق ${f(df)}).<br><label style="display:inline;color:#a31f1f"><input type="checkbox" style="width:auto" ${IMP.adj?'checked':''} onchange="IMP.adj=this.checked"> سجّل الفرق كتسوية عشان الحساب يطابق الفاتورة</label></div>`}
   else h+=`<div class="okm">أول فاتورة: السابق ${f(num(IMP.prev))} هيتسجل كرصيد أول المدة.</div>`}
  $('i_chk').innerHTML=h}
@@ -341,7 +347,7 @@ function impSave(){
  inv.id=++db.seq;
  if(IMP.prev!=null){if(firstTime())db.open=num(IMP.prev);else if(IMP.adj){const df=accBal()-num(IMP.prev);if(Math.abs(df)>=0.01)db.pay.push({amt:df,date:inv.date,note:'تسوية لمطابقة فاتورة '+inv.id})}}
  if(IMP.paid>0)db.pay.push({amt:num(IMP.paid),date:inv.date,note:'مسدد من فاتورة '+inv.id});
- inv.pr={prev:IMP.prev,paid:IMP.paid,bal:IMP.bal};db.list.push(inv);db.cur=db.list.length-1;view='det';scr='inv';save();impCancel();draw()}
+ inv.pr={prev:IMP.prev,paid:IMP.paid,bal:IMP.bal};if(IMP.rt)inv.rt=1;db.list.push(inv);db.cur=db.list.length-1;view='det';scr='inv';save();impCancel();draw()}
 function impFromHash(){const m=location.hash.match(/^#import=(.+)$/);if(!m)return;
  try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');impOpen(JSON.parse(decodeURIComponent(escape(atob(b)))))}catch(e){alert('رابط الاستيراد مش سليم')}}
 window.addEventListener('hashchange',impFromHash);impFromHash();
