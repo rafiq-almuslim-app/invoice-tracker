@@ -75,7 +75,8 @@ body{padding-bottom:74px}
 <header><span id="ttl">📱 مكة لخدمات المحمول</span><span class="noprint"><button class="sbtn" id="cloudbtn" onclick="syncOpen()">☁ مزامنة</button></span></header>
 <div class="ov" id="syn"><div class="box"><h3>☁ مزامنة بين الأجهزة</h3>
 <div id="syn_off"><p style="font-size:14px;margin:0 0 8px">اكتب كود سري من اختيارك (8 حروف أو أرقام على الأقل). اكتب نفس الكود على أي جهاز تاني وهتشوف نفس البيانات. الكود بيتخزن على جهازك بس، ومحدش يعرف بياناتك من غيره. لو نسيت الكود مش هتقدر تسترجع البيانات من السحابة، فاحفظه.</p>
-<label>الكود السري</label><input id="syn_code" type="password" autocomplete="off"><div style="margin-top:8px"><button class="bd" onclick="syncOn()">تفعيل المزامنة</button> <button class="br" onclick="syncClose()">إغلاق</button></div></div>
+<label>الكود السري</label><input id="syn_code" type="password" autocomplete="off"><div style="margin-top:8px"><button class="bd" onclick="syncOn()">تفعيل المزامنة</button> <button class="br" onclick="syncClose()">إغلاق</button></div>
+<div style="margin-top:10px;border-top:1px solid #dde;padding-top:8px"><button class="tb" onclick="recOpen()">🩺 فحص واسترجاع البيانات</button></div></div>
 <div id="syn_on" style="display:none"><div class="okm" id="syn_st"></div><div><button class="tb" onclick="syncNow()">مزامنة الآن</button><button class="tb" onclick="recOpen()">🩺 فحص واسترجاع</button><button class="tb g" onclick="exportBk()">⬇ نسخة احتياطية</button><label class="tb g" style="display:inline-block;cursor:pointer;width:auto">⬆ استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="importBk(this)"></label></div>
 <div style="margin-top:8px"><button class="br" onclick="syncOff()">إيقاف المزامنة على الجهاز ده</button> <button class="sbtn g" onclick="syncClose()">إغلاق</button></div></div>
 </div></div>
