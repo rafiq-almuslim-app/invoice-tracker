@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="appver" content="1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شغل الصيانة">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../icon.svg">
+<link rel="apple-touch-icon" href="../icon.svg">
+<title>شغل الصيانة - مكة لخدمات المحمول</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#eef1f5;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#1c2733}
+header{background:#1f4e79;color:#fff;padding:14px 14px 10px;padding-top:calc(14px + env(safe-area-inset-top));position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0003}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:18px;margin:0;font-weight:700}
+.sub{font-size:12px;opacity:.8;margin-top:2px}
+.ib{background:#ffffff22;border:0;color:#fff;border-radius:10px;width:40px;height:40px;font-size:20px}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stat{flex:1;background:#ffffff1c;border-radius:10px;padding:6px 8px;text-align:center}
+.stat b{display:block;font-size:18px}.stat span{font-size:11px;opacity:.85}
+.search{margin-top:10px}
+.search input{width:100%;border:0;border-radius:10px;padding:10px 12px;font-size:15px;background:#fff;color:#1c2733}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid #cfd8e3;background:#fff;color:#33475b;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+.chip.on{background:#1f4e79;border-color:#1f4e79;color:#fff}
+main{padding:8px 12px 110px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0001;border-right:6px solid #999}
+.card.s0{border-right-color:#e08a00}.card.s1{border-right-color:#1f6fd1}.card.s2{border-right-color:#1e9e55}.card.s3{border-right-color:#8a96a3}
+.row1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dev{font-size:17px;font-weight:700}
+.no{font-size:12px;color:#6b7b8c}
+.fault{margin:4px 0;color:#33475b;font-size:14px}
+.cust{font-size:14px;color:#33475b}
+.badge{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;border:0}
+.b0{background:#e08a00}.b1{background:#1f6fd1}.b2{background:#1e9e55}.b3{background:#8a96a3}
+.price{font-weight:700;color:#1f4e79;font-size:16px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:#6b7b8c}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1 1 auto;border:0;border-radius:10px;padding:11px 10px;font-size:14px;font-weight:700;color:#fff;background:#1f4e79;min-width:70px;text-align:center;text-decoration:none;display:inline-block}
+.btn.g{background:#1e9e55}.btn.r{background:#c0392b}.btn.gray{background:#e4e9ef;color:#33475b}.btn.wa{background:#25a244}
+.btn.done{background:#e4e9ef;color:#1e9e55}
+.empty{text-align:center;color:#6b7b8c;padding:50px 10px;line-height:1.9}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1e9e55;color:#fff;border:0;border-radius:999px;padding:15px 28px;font-size:17px;font-weight:700;box-shadow:0 4px 14px #0004;z-index:6}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px;max-height:92vh;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:18px;color:#1f4e79}
+label{display:block;font-size:13px;color:#51657a;margin:10px 0 4px;font-weight:600}
+input,textarea,select{width:100%;border:1.5px solid #cfd8e3;border-radius:10px;padding:11px;font-size:16px;font-family:inherit;background:#fff;color:#1c2733}
+textarea{min-height:80px;resize:vertical}
+.two{display:flex;gap:8px}.two>div{flex:1}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st button{flex:1 1 40%;border:1.5px solid #cfd8e3;background:#fff;border-radius:10px;padding:10px;font-size:15px;font-weight:700;color:#33475b}
+.st button.on{color:#fff;border-color:transparent}
+.st button.on.b0{background:#e08a00}.st button.on.b1{background:#1f6fd1}.st button.on.b2{background:#1e9e55}.st button.on.b3{background:#8a96a3}
+.sug{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sug button{border:1px solid #cfd8e3;background:#f4f7fa;border-radius:999px;padding:6px 11px;font-size:13px;color:#33475b}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90%;text-align:center}
+.note{font-size:12px;color:#6b7b8c;margin:6px 0;line-height:1.7}
+.sp{height:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>🛠 شغل الصيانة</h1><div class="sub">مكة لخدمات المحمول</div></div>
+    <div style="display:flex;gap:6px"><button class="ib" id="bSet" aria-label="إعدادات">⚙</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sIn">0</b><span>داخل</span></div>
+    <div class="stat"><b id="sWk">0</b><span>شغال</span></div>
+    <div class="stat"><b id="sRd">0</b><span>جاهز</span></div>
+    <div class="stat"><b id="sMoney">0</b><span>مستحق</span></div>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="🔍 ابحث بالاسم أو الرقم أو الجهاز" autocomplete="off"></div>
+</header>
+<div class="chips" id="chips"></div>
+<main id="list"></main>
+<button class="fab" id="bAdd">＋ جهاز جديد</button>
+
+<div class="ov" id="ovForm"><div class="sheet">
+  <h2 id="fTitle">جهاز جديد</h2>
+  <label>رقم الموبايل</label>
+  <input id="fPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="off">
+  <label>اسم العميل</label>
+  <input id="fName" type="text" placeholder="الاسم (اختياري)" autocomplete="off">
+  <label>الجهاز</label>
+  <input id="fDev" type="text" placeholder="مثال: سامسونج A32" autocomplete="off">
+  <label>العطل</label>
+  <input id="fFault" type="text" placeholder="مثال: شاشة مكسورة" autocomplete="off">
+  <div class="sug" id="faultSug"></div>
+  <div class="two">
+    <div><label>السعر (جنيه)</label><input id="fPrice" type="number" inputmode="decimal" placeholder="0"></div>
+    <div><label>عربون (جنيه)</label><input id="fDep" type="number" inputmode="decimal" placeholder="0"></div>
+  </div>
+  <label>الحالة</label>
+  <div class="st" id="fStatus"></div>
+  <label>ملاحظات</label>
+  <textarea id="fNote" placeholder="باسورد، شنطة، إكسسوارات مع الجهاز... (اختياري)"></textarea>
+  <div class="acts" style="margin-top:14px">
+    <button class="btn g" id="fSave">حفظ</button>
+    <button class="btn gray" id="fCancel">إلغاء</button>
+  </div>
+  <div class="acts" id="fDelWrap" style="display:none"><button class="btn r" id="fDel">حذف الشغلانة</button></div>
+</div></div>
+
+<div class="ov" id="ovSet"><div class="sheet">
+  <h2>الإعدادات</h2>
+  <label>اسم المحل (بيظهر في الرسالة)</label>
+  <input id="sName" type="text">
+  <label>رسالة "الجهاز جاهز" (واتساب)</label>
+  <textarea id="sTpl" style="min-height:110px"></textarea>
+  <div class="note">الكلمات دي بتتبدل لوحدها: {الاسم} {الجهاز} {السعر} {المتبقي} {المحل}</div>
+  <div class="acts"><button class="btn g" id="sSave">حفظ</button><button class="btn gray" id="sCancel">إغلاق</button></div>
+  <div class="sp"></div>
+  <label>نسخة احتياطية</label>
+  <div class="acts">
+    <button class="btn" id="bExp">⬇ حفظ نسخة</button>
+    <button class="btn gray" id="bImp">⬆ استرجاع نسخة</button>
+  </div>
+  <input type="file" id="fileImp" accept=".json,application/json" style="display:none">
+  <div class="note" id="bkInfo"></div>
+  <div class="note">الشغل متخزن على موبايلك بس وبيشتغل من غير نت. خد نسخة كل فترة وابعتها لنفسك على واتساب.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='mkJobs_v1',KEY2='mkJobs_v1_bak',SKEY='mkJobs_settings_v1';
+var ST=['داخل','شغال','جاهز','اتسلم'];
+var FAULTS=['شاشة مكسورة','بطارية','مش بيشحن','سوفت وير','ميكروفون','سماعة','مياه','كاميرا','فورمات'];
+var DEF_TPL='أهلاً {الاسم} 👋\nجهازك {الجهاز} جاهز للاستلام ✅\nالمطلوب: {المتبقي} جنيه\n{المحل}\nتشرفنا بيك 🌹';
+var jobs=[],settings={shop:'مكة لخدمات المحمول',tpl:DEF_TPL,next:1},filter='all',editId=null,fStat=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2400)}
+function toEn(s){return String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})}
+function num(v){var n=parseFloat(toEn(v));return isNaN(n)?0:n}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-US')}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){}
+  var d=null;
+  try{d=JSON.parse(raw)}catch(e){d=null}
+  if(!Array.isArray(d)){
+    try{d=JSON.parse(localStorage.getItem(KEY2))}catch(e){d=null}
+  }
+  jobs=Array.isArray(d)?d:[];
+  try{var s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object'){for(var k in s)settings[k]=s[k]}}catch(e){}
+  var mx=0;jobs.forEach(function(j){if(j.no>mx)mx=j.no});
+  if(!settings.next||settings.next<=mx)settings.next=mx+1;
+}
+function save(){
+  try{
+    var cur=localStorage.getItem(KEY);
+    if(cur)localStorage.setItem(KEY2,cur);
+    localStorage.setItem(KEY,JSON.stringify(jobs));
+    localStorage.setItem(SKEY,JSON.stringify(settings));
+    localStorage.setItem('mkJobs_lastSave',String(Date.now()));
+  }catch(e){toast('⚠ مفيش مساحة تخزين، خد نسخة احتياطية')}
+}
+function waNum(p){
+  var d=toEn(p).replace(/[^\d+]/g,'');
+  if(d.indexOf('+')===0)d=d.slice(1);
+  else if(d.indexOf('00')===0)d=d.slice(2);
+  else if(d.charAt(0)==='0')d='20'+d.slice(1);
+  else if(d.length===10&&d.charAt(0)==='1')d='20'+d;
+  return d.replace(/\D/g,'');
+}
+function validPhone(p){var d=waNum(p);return d.length>=10&&d.length<=15}
+function remain(j){return Math.max(0,(j.price||0)-(j.dep||0))}
+function msg(j){
+  var t=settings.tpl||DEF_TPL;
+  var nm=j.name?('أستاذ '+j.name):'يا فندم';
+  return t.replace(/\{الاسم\}/g,nm).replace(/\{الجهاز\}/g,j.dev||'').replace(/\{السعر\}/g,fmt(j.price||0)).replace(/\{المتبقي\}/g,fmt(remain(j))).replace(/\{المحل\}/g,settings.shop||'');
+}
+function waLink(j){return 'https://wa.me/'+waNum(j.phone)+'?text='+encodeURIComponent(msg(j))}
+function dstr(ts){
+  var d=new Date(ts),n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  if(ts>=t0)return 'النهاردة '+hm;
+  if(ts>=t0-864e5)return 'إمبارح '+hm;
+  return d.getDate()+'/'+(d.getMonth()+1)+' '+hm;
+}
+function render(){
+  var c={0:0,1:0,2:0,3:0},money=0;
+  jobs.forEach(function(j){c[j.st]++;if(j.st<3)money+=remain(j)});
+  $('sIn').textContent=c[0];$('sWk').textContent=c[1];$('sRd').textContent=c[2];$('sMoney').textContent=fmt(money);
+  var h='<button class="chip'+(filter==='all'?' on':'')+'" data-f="all">الكل ('+jobs.length+')</button>';
+  h+='<button class="chip'+(filter==='act'?' on':'')+'" data-f="act">شغّال عليهم ('+(c[0]+c[1]+c[2])+')</button>';
+  for(var i=0;i<4;i++)h+='<button class="chip'+(filter===String(i)?' on':'')+'" data-f="'+i+'">'+ST[i]+' ('+c[i]+')</button>';
+  $('chips').innerHTML=h;
+  var q=toEn($('q').value).trim().toLowerCase();
+  var list=jobs.filter(function(j){
+    if(filter==='act'){if(j.st>2)return false}
+    else if(filter!=='all'&&String(j.st)!==filter)return false;
+    if(q){var hay=(j.name+' '+j.phone+' '+j.dev+' '+j.fault+' '+j.no).toLowerCase();if(hay.indexOf(q)<0)return false}
+    return true;
+  }).sort(function(a,b){
+    var pa=a.st===3?1:0,pb=b.st===3?1:0;
+    if(pa!==pb)return pa-pb;
+    return b.ts-a.ts;
+  });
+  if(!list.length){
+    $('list').innerHTML='<div class="empty">'+(jobs.length?'مفيش نتايج':'مفيش أجهزة لسه 👌<br>دوس <b>＋ جهاز جديد</b> أول ما جهاز يدخل')+'</div>';
+    return;
+  }
+  var out='';
+  list.forEach(function(j){
+    out+='<div class="card s'+j.st+'" data-id="'+j.id+'">';
+    out+='<div class="row1"><div><div class="dev">'+esc(j.dev||'جهاز')+'</div><div class="no">رقم '+j.no+' · '+dstr(j.ts)+'</div></div>';
+    out+='<button class="badge b'+j.st+'" data-a="next" title="غيّر الحالة">'+ST[j.st]+'</button></div>';
+    if(j.fault)out+='<div class="fault">🔧 '+esc(j.fault)+'</div>';
+    out+='<div class="cust">👤 '+esc(j.name||'بدون اسم')+' · <span dir="ltr">'+esc(j.phone)+'</span></div>';
+    if(j.note)out+='<div class="note">📝 '+esc(j.note)+'</div>';
+    out+='<div class="meta"><span>'+(j.dep?'عربون '+fmt(j.dep)+' · ':'')+(j.price?'متبقي '+fmt(remain(j)):'السعر لسه')+'</span><span class="price">'+(j.price?fmt(j.price)+' ج':'')+'</span></div>';
+    out+='<div class="acts">';
+    if(j.st===2||j.st===3){
+      out+='<a class="btn wa'+(j.notified?' done':'')+'" data-a="wa" href="'+esc(waLink(j))+'" target="_blank" rel="noopener">'+(j.notified?'✓ اتبلّغ · ابعت تاني':'📲 بلّغه إنه جاهز')+'</a>';
+    }else{
+      out+='<a class="btn wa" data-a="wa" href="'+esc(waLink(j))+'" target="_blank" rel="noopener">📲 واتساب</a>';
+    }
+    if(j.st<3)out+='<button class="btn g" data-a="adv">'+(j.st===0?'ابدأ الشغل':j.st===1?'جاهز ✓':'اتسلم ✓')+'</button>';
+    out+='<a class="btn" data-a="call" href="tel:'+esc(waNum(j.phone)?('+'+waNum(j.phone)):j.phone)+'">📞</a>';
+    out+='<button class="btn gray" data-a="edit">✏</button>';
+    out+='</div></div>';
+  });
+  $('list').innerHTML=out;
+}
+function openForm(id){
+  editId=id||null;
+  var j=id?jobs.filter(function(x){return x.id===id})[0]:null;
+  $('fTitle').textContent=j?('تعديل جهاز رقم '+j.no):'جهاز جديد';
+  $('fPhone').value=j?j.phone:'';$('fName').value=j?j.name:'';$('fDev').value=j?j.dev:'';$('fFault').value=j?j.fault:'';
+  $('fPrice').value=j&&j.price?j.price:'';$('fDep').value=j&&j.dep?j.dep:'';$('fNote').value=j?j.note:'';
+  fStat=j?j.st:0;drawStat();
+  $('fDelWrap').style.display=j?'flex':'none';
+  $('ovForm').classList.add('show');
+  if(!j)setTimeout(function(){$('fPhone').focus()},120);
+}
+function drawStat(){
+  var h='';for(var i=0;i<4;i++)h+='<button type="button" class="b'+i+(fStat===i?' on':'')+'" data-s="'+i+'">'+ST[i]+'</button>';
+  $('fStatus').innerHTML=h;
+}
+function closeForm(){$('ovForm').classList.remove('show')}
+function saveForm(){
+  var phone=$('fPhone').value.trim(),dev=$('fDev').value.trim();
+  if(!validPhone(phone)){toast('اكتب رقم موبايل صح');$('fPhone').focus();return}
+  if(!dev){toast('اكتب نوع الجهاز');$('fDev').focus();return}
+  var o={phone:toEn(phone).trim(),name:$('fName').value.trim(),dev:dev,fault:$('fFault').value.trim(),price:num($('fPrice').value),dep:num($('fDep').value),note:$('fNote').value.trim(),st:fStat};
+  if(editId){
+    var j=jobs.filter(function(x){return x.id===editId})[0];
+    if(j){if(j.st!==o.st)j.stTs=Date.now();for(var k in o)j[k]=o[k];if(o.st<2)j.notified=false}
+  }else{
+    o.id='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    o.no=settings.next++;o.ts=Date.now();o.stTs=o.ts;o.notified=false;
+    jobs.push(o);
+  }
+  save();closeForm();render();toast('تم الحفظ ✅');
+}
+function byId(id){return jobs.filter(function(x){return x.id===id})[0]}
+function advance(j){
+  if(j.st>=3)return;
+  j.st++;j.stTs=Date.now();save();render();
+  if(j.st===2)toast('الجهاز جاهز ✅ دوس "بلّغه" يبعت للعميل');
+  else toast('الحالة: '+ST[j.st]);
+}
+$('list').addEventListener('click',function(e){
+  var el=e.target;while(el&&el!==this&&!(el.getAttribute&&el.getAttribute('data-a')))el=el.parentNode;
+  if(!el||el===this)return;
+  var card=el;while(card&&!(card.classList&&card.classList.contains('card')))card=card.parentNode;
+  var j=card&&byId(card.getAttribute('data-id'));if(!j)return;
+  var a=el.getAttribute('data-a');
+  if(a==='wa'){j.notified=(j.st>=2)?true:j.notified;if(j.st>=2){j.nTs=Date.now();save();setTimeout(render,400)}return}
+  if(a==='call')return;
+  e.preventDefault();
+  if(a==='adv'||a==='next'){
+    if(j.st>=3){j.st=0;j.stTs=Date.now();save();render();toast('رجع داخل');return}
+    advance(j);
+  }
+  else if(a==='edit')openForm(j.id);
+});
+$('chips').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(f!==null){filter=f;render()}});
+$('q').addEventListener('input',render);
+$('bAdd').onclick=function(){openForm()};
+$('fCancel').onclick=closeForm;$('fSave').onclick=saveForm;
+$('fStatus').addEventListener('click',function(e){var s=e.target.getAttribute('data-s');if(s!==null){fStat=+s;drawStat()}});
+$('fDel').onclick=function(){
+  var j=byId(editId);if(!j)return;
+  if(confirm('تحذف الجهاز رقم '+j.no+' ('+(j.dev||'')+')؟ مش هيرجع.')){
+    jobs=jobs.filter(function(x){return x.id!==editId});save();closeForm();render();toast('اتحذف');
+  }
+};
+(function(){
+  var h='';FAULTS.forEach(function(f){h+='<button type="button" data-f="'+f+'">'+f+'</button>'});
+  $('faultSug').innerHTML=h;
+  $('faultSug').addEventListener('click',function(e){var f=e.target.getAttribute('data-f');if(f){var i=$('fFault');i.value=i.value?(i.value+' + '+f):f}});
+})();
+function bkInfo(){
+  var t=+localStorage.getItem('mkJobs_lastBackup')||0;
+  $('bkInfo').textContent=t?('آخر نسخة احتياطية: '+dstr(t)):'لسه ماخدتش نسخة احتياطية.';
+}
+$('bSet').onclick=function(){$('sName').value=settings.shop;$('sTpl').value=settings.tpl;bkInfo();$('ovSet').classList.add('show')};
+$('sCancel').onclick=function(){$('ovSet').classList.remove('show')};
+$('sSave').onclick=function(){settings.shop=$('sName').value.trim()||'مكة لخدمات المحمول';settings.tpl=$('sTpl').value.trim()||DEF_TPL;save();$('ovSet').classList.remove('show');render();toast('تم الحفظ ✅')};
+$('bExp').onclick=function(){
+  var data=JSON.stringify({app:'mk-jobs',v:1,at:Date.now(),settings:settings,jobs:jobs});
+  var d=new Date(),n='makka-jobs-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.json';
+  try{
+    var b=new Blob([data],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(a.href)},1500);
+    localStorage.setItem('mkJobs_lastBackup',String(Date.now()));bkInfo();toast('اتحفظت النسخة ✅');
+  }catch(e){toast('معرفتش أحفظ النسخة')}
+};
+$('bImp').onclick=function(){$('fileImp').click()};
+$('fileImp').onchange=function(){
+  var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);if(!d||!Array.isArray(d.jobs))throw 0;
+      var have={};jobs.forEach(function(j){have[j.id]=1});var add=0;
+      d.jobs.forEach(function(j){if(j&&j.id&&!have[j.id]){jobs.push(j);add++}});
+      var mx=0;jobs.forEach(function(j){if(j.no>mx)mx=j.no});if(settings.next<=mx)settings.next=mx+1;
+      save();render();toast('اترجع '+add+' جهاز (من غير ما يمسح الموجود)');
+    }catch(e){toast('الملف ده مش نسخة صح')}
+  };r.readAsText(f);this.value='';
+};
+['ovForm','ovSet'].forEach(function(id){$(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')})});
+load();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
+window.__mk={jobs:function(){return jobs},waNum:waNum,msg:msg,waLink:waLink,openForm:openForm,saveForm:saveForm};
+})();
+</script>
+</body>
+</html>
