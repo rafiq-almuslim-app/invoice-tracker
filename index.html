@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="5.6"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.7"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -257,18 +257,50 @@ function addPay(){const a=num($('p_amt').value);if(a<=0)return alert('اكتب �
 function delPay(i){if(!confirm('تحذف الدفعة؟'))return;db.pay.splice(i,1);save();draw()}
 const sg=inv=>inv&&inv.rt?-1:1;
 function lastCheckpoint(){let cp=null;db.list.forEach(x=>{if(x.pr&&x.pr.bal!=null&&x.pr.bal!==''){if(!cp||(x.id||0)>=(cp.id||0))cp=x}});return cp}
-function accFix(){const cp=lastCheckpoint();if(!cp)return;const df=accBal()-num(cp.pr.bal);if(Math.abs(df)<0.01)return alert('الحساب مطابق بالفعل');
- if(!confirm('هيتسجل فرق '+f(df)+' كتسوية عشان الحساب يطابق آخر فاتورة رقم '+cp.id+'. تكمل؟'))return;
- db.pay.push({amt:df,date:new Date().toLocaleDateString('en-GB'),note:'تسوية لمطابقة فاتورة '+cp.id,adj:1});save();draw()}
-function clearAdj(){const n=db.pay.filter(p=>p.adj).length;if(!n)return;if(!confirm('هتمسح '+n+' تسوية قديمة من الدفعات والحساب هيتحسب من جديد. تكمل؟'))return;db.pay=db.pay.filter(p=>!p.adj);save();draw()}
-function accRec(){const el=$('a_rec');if(!el)return;const cp=lastCheckpoint(),nAdj=db.pay.filter(p=>p.adj).length;let h='';
- if(cp){const pb=num(cp.pr.bal),df=accBal()-pb;
+/* ===== v5.7: تنظيف تسويات النسخ القديمة تلقائيًا (من غير أي تدخل) ===== */
+const isOldAdj=p=>!!p.adj||/^تسوية لمطابقة/.test(String(p.note||''));
+const adjOlds=()=>(db.pay||[]).filter(isOldAdj);
+function adjStrip(){const o=adjOlds();if(!o.length)return 0;db.adjLog=db.adjLog||[];const at=new Date().toLocaleString('en-GB');
+ o.forEach(p=>db.adjLog.push({amt:num(p.amt),date:p.date||'',note:p.note||'',at:at}));
+ db.pay=db.pay.filter(p=>!isOldAdj(p));return o.length}
+let _adjBusy=false;
+async function adjClean(){
+ if(_adjBusy)return;_adjBusy=true;
+ try{
+  if(db.m57)return;
+  const olds=adjOlds();
+  if(!olds.length){db.m57=Date.now();localStorage.setItem(K,JSON.stringify(db));return}
+  snapNow(true);
+  if(sh){const ok=await bakPush(true);
+   if(!ok){localStorage.setItem('adjWait','1');toast('🧹 فيه '+olds.length+' تسوية قديمة — التنظيف هيتم أول ما النسخة الاحتياطية تنجح');return}}
+  const tot=olds.reduce((a,p)=>a+num(p.amt),0),n=adjStrip();
+  db.m57=Date.now();localStorage.removeItem('adjWait');
+  stamp(db,true);localStorage.setItem(K,JSON.stringify(db));
+  save();draw();
+  toast('🧹 اتشالت '+n+' تسوية قديمة (إجمالي '+f(tot)+') — الرصيد دلوقتي '+f(accBal()));
+ }catch(e){}finally{_adjBusy=false}
+}
+let _adjOpen=false;
+function adjShow(){_adjOpen=!_adjOpen;accRec()}
+function accRec(){const el=$('a_rec');if(!el)return;const cp=lastCheckpoint(),ab=accBal();let h='';
+ if(db.adjLog&&db.adjLog.length){const tot=db.adjLog.reduce((a,x)=>a+num(x.amt),0);
+  h+=`<div class="okm">🧹 <b>تنظيف تلقائي:</b> اتشالت ${db.adjLog.length} تسوية قديمة بإجمالي <b>${f(tot)}</b> والرصيد اتحسب من جديد: <b>${f(ab)}</b> <button class="sm" onclick="adjShow()">${_adjOpen?'إخفاء التفاصيل':'تفاصيل'}</button>`;
+  if(_adjOpen)h+='<div style="margin-top:6px;font-size:12px;color:#345;line-height:1.9">'+db.adjLog.map(x=>`⚖ ${f(num(x.amt))} | ${esc(x.date)} | ${esc(x.note)} | اتشالت ${esc(x.at)}`).join('<br>')+'</div>';
+  h+='</div>'}
+ if(cp){const pb=num(cp.pr.bal),df=ab-pb;
   h+= Math.abs(df)<0.01
    ? `<div class="okm">✔ الحساب مطابق لآخر فاتورة (رقم ${esc(String(cp.id))}) — رصيدها المطبوع ${f(pb)}</div>`
-   : `<div class="warn">⚠ آخر فاتورة (رقم ${esc(String(cp.id))}) رصيدها المطبوع ${f(pb)} والبرنامج ${f(accBal())} — فرق ${f(df)}.<br>غالبًا فيه عملية لسه مش مسجلة (مرتجع أو مسدد). سجّلها والحساب هيتظبط لوحده.<br><button class="sm" onclick="accFix()">سجّل الفرق كتسوية</button></div>`}
+   : `<div class="warn">⚠ فرق <b>${f(df)}</b>: البرنامج <b>${f(ab)}</b> وآخر فاتورة (رقم ${esc(String(cp.id))}) رصيدها المطبوع <b>${f(pb)}</b>.<br><b>مصدر الفرق — راجع العمليات دي:</b>${srcList()}<br>لو فيه دفعة أو مرتجع مش مسجل، سجّله والفرق هيتقفل لوحده. مفيش حاجة بتتسجل لوحدها.</div>`}
  else h+='<div style="font-size:12px;color:#667">لسه مفيش فاتورة مستوردة بأرقامها، فمفيش مطابقة تتقارن.</div>';
- if(nAdj)h+=`<div class="warn">فيه ${nAdj} تسوية قديمة مسجلة في الدفعات. <button class="sm" onclick="clearAdj()">امسحها</button></div>`;
  el.innerHTML=h}
+function srcList(){
+ const P=(db.pay||[]).slice().sort((a,b)=>num(b.amt)-num(a.amt)).slice(0,4);
+ const R=[];db.list.forEach(inv=>inv.items.forEach(it=>it.mv.forEach(m=>{if(m.t==='r'&&m.done)R.push({inv:inv.id,n:it.n,v:num(m.q)*num(it.p)})})));
+ R.sort((a,b)=>b.v-a.v);let h='';
+ if(P.length)h+='<div style="margin-top:4px">💵 دفعات مسجلة: '+P.map(p=>f(num(p.amt))+' ('+esc(p.date||'')+(p.note?' — '+esc(p.note):'')+')').join(' · ')+'</div>';
+ if(R.length)h+='<div>↩ مرتجعات مسجلة: '+R.slice(0,4).map(r=>esc(String(r.n))+' '+f(r.v)+' (فاتورة '+esc(String(r.inv))+')').join(' · ')+'</div>';
+ if(!P.length&&!R.length)h+='<div style="margin-top:4px">مفيش دفعات ولا مرتجعات مسجلة — الفرق جاي من الأصناف نفسها.</div>';
+ return h}
 const invNet=inv=>sg(inv)*inv.items.reduce((a,it)=>a+(num(it.q)-it.mv.filter(m=>m.t==='r'&&m.done).reduce((x,m)=>x+num(m.q),0))*num(it.p),0);
 function drawGlobal(){
   let all=0,rj=0,dc=0,ds=0;db.list.forEach(inv=>{const g=sg(inv);inv.items.forEach(it=>{const p=num(it.p);all+=g*num(it.q)*p;it.mv.forEach(m=>{if(m.t==='r'){if(m.done)rj+=g*num(m.q)*p}else if(!inv.rt){dc+=num(m.q)*p;ds+=num(m.amt)}})})});
@@ -389,7 +421,7 @@ const firstTime=()=>!db.open&&!db.pay.length&&db.list.every(x=>x.items.every(i=>
 function impChk(){const t=IMP.items.reduce((a,x)=>a+(x.r&&!IMP.rt?-1:1)*num(x.q)*num(x.p),0);let h=`<div class="${IMP.net==null||Math.abs(t-IMP.net)<0.01?'okm':'warn'}">مجموع الأصناف: <b>${f(t)}</b>${IMP.net!=null?' | صافي الفاتورة في الصورة: <b>'+f(IMP.net)+'</b>'+(Math.abs(t-IMP.net)<0.01?' ✔ مطابق':' ⚠ مش مطابق، راجع الأرقام'):''}</div>`;
  const rr=IMP.items.filter(x=>x.r&&!IMP.rt);if(rr.length){const rv=rr.reduce((a,x)=>a+num(x.q)*num(x.p),0);h+=`<div class="okm">فيه ${rr.length} صنف مرتجع بقيمة <b>${f(rv)}</b> — هيتسجل كفاتورة مرتجع لوحده وهيتخصم من الحساب تلقائيًا ✔</div>`}
  if(IMP.prev!=null){const exp=num(IMP.prev)+(IMP.rt?-t:t)-num(IMP.paid);h+=`<div class="${IMP.bal==null||Math.abs(exp-IMP.bal)<0.01?'okm':'warn'}">السابق ${f(num(IMP.prev))} ${IMP.rt?'- المرتجع':'+ الفاتورة'} ${f(t)} - المسدد ${f(num(IMP.paid))} = <b>${f(exp)}</b>${IMP.bal!=null?' | الرصيد في الصورة: <b>'+f(IMP.bal)+'</b>'+(Math.abs(exp-IMP.bal)<0.01?' ✔ مطابق':' ⚠ مش مطابق'):''}</div>`;
-  if(!firstTime()){const ab=accBal(),df=ab-num(IMP.prev);if(Math.abs(df)>=0.01)h+=`<div class="warn">حسابك في البرنامج قبل الفاتورة دي: <b>${f(ab)}</b> والسابق في الصورة: <b>${f(num(IMP.prev))}</b> (فرق ${f(df)}).<br><b>الفرق ده غالبًا عملية لسه مش مسجلة (مرتجع أو مسدد). سجّلها الأول والفرق هيتقفل لوحده، والترتيب مش هيفرق.</b><br><label style="display:inline;color:#a31f1f"><input type="checkbox" style="width:auto" ${IMP.adj?'checked':''} onchange="IMP.adj=this.checked"> سجّل الفرق كتسوية (بس لو الفرق مش هيتسجل في مكان تاني)</label></div>`}
+  if(!firstTime()){const ab=accBal(),df=ab-num(IMP.prev);if(Math.abs(df)>=0.01)h+=`<div class="warn">حسابك في البرنامج قبل الفاتورة دي: <b>${f(ab)}</b> والسابق في الصورة: <b>${f(num(IMP.prev))}</b> (فرق ${f(df)}).<br><b>الفرق ده غالبًا عملية لسه مش مسجلة (مرتجع أو مسدد). سجّلها الأول والفرق هيتقفل لوحده، والترتيب مش هيفرق.</b><br><b>الفرق ده مش بيتسجل لوحده — سجّل العملية الناقصة (مرتجع أو مسدد) وهو هيتقفل.</b></div>`}
   else h+=`<div class="okm">أول فاتورة: السابق ${f(num(IMP.prev))} هيتسجل كرصيد أول المدة.</div>`}
  $('i_chk').innerHTML=h}
 function impCancel(){IMP=null;$('imp').classList.remove('on');history.replaceState(null,'',location.pathname)}
@@ -405,7 +437,7 @@ function impSave(){
  let mainIdx=-1;
  if(mainRows.length){
   const inv={id:++db.seq,date:date,items:mainRows.map(mk)};
-  if(IMP.prev!=null){if(firstTime())db.open=num(IMP.prev);else if(IMP.adj){const df=accBal()-num(IMP.prev);if(Math.abs(df)>=0.01)db.pay.push({amt:df,date:inv.date,note:'تسوية لمطابقة فاتورة '+inv.id,adj:1})}}
+  if(IMP.prev!=null&&firstTime())db.open=num(IMP.prev)
   if(IMP.paid>0)db.pay.push({amt:num(IMP.paid),date:inv.date,note:'مسدد من فاتورة '+inv.id});
   inv.pr={prev:IMP.prev,paid:IMP.paid,bal:IMP.bal};if(IMP.rt)inv.rt=1;db.list.push(inv);mainIdx=db.list.length-1;
  }
@@ -456,7 +488,7 @@ function mergeDb(a,b){
  if(!list.length)list=[{id:0,date:a.list[0]?a.list[0].date:'',items:[{n:'',q:1,p:'',mv:[]}]}];
  list.sort((x,y)=>(x.id-y.id)||String(x.u).localeCompare(String(y.u)));
  const o={...a};
- o.list=list;o.pay=byU(a.pay,b.pay,'u',pick);o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));o.debts=byU(a.debts||[],b.debts||[],'id',(x,y)=>{const w={...pick(x,y)};w.pay=byU(x.pay||[],y.pay||[],'id',pick);return w}).sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999')));
+ o.list=list;o.pay=byU(a.pay,b.pay,'u',pick).filter(p=>!isOldAdj(p));o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));o.debts=byU(a.debts||[],b.debts||[],'id',(x,y)=>{const w={...pick(x,y)};w.pay=byU(x.pay||[],y.pay||[],'id',pick);return w}).sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999')));
  if((b.omt||0)>(a.omt||0)){o.open=b.open;o.omt=b.omt;o._oh=b._oh}
  o.out=byU(a.out||[],b.out||[],'u',pick).sort((x,y)=>(y.ts||0)-(x.ts||0));
  o.alias={...(b.alias||{}),...(a.alias||{})};o.no=[...new Set([...(b.no||[]),...(a.no||[])])];
@@ -481,7 +513,7 @@ async function syncNow(){if(!sh)return;if(busy){again=true;return}busy=true;try{
   if(!r){await putRemote();rtPing()}else{window._lastRemote=r;const rr=stamp(r,false),m=mergeDb(db,rr),c=canon(m);
    if(c!==canon(db)){const old=db.rep;db=m;mig();localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw();repEvents(old,db.rep)}
    if(c!==canon(r)){if(!(isEmpty(m)&&!isEmpty(r))){await putRemote();rtPing()}else stat('\u26d4 \u0645\u0634 \u0647\u0631\u0641\u0639 \u0646\u0633\u062e\u0629 \u0641\u0627\u0636\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u062d\u0627\u0628\u0629',false)}}
-  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync()}catch(e){stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
+  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync();if(!db.m57)adjClean()}catch(e){stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
 function syncSoon(){if(!sh)return;rtSend();clearTimeout(syncT);syncT=setTimeout(syncNow,250)}
 const DN=()=>localStorage.getItem('devname')||'';
 const FCM_URL='https://script.google.com/macros/s/AKfycbyANfFas-UuFIpUNraeMFvTKm6L-P_-rwZGro5DVJxY2lEgkb3sD25bHrB2ODrECrwF0g/exec';
@@ -747,12 +779,12 @@ let hb=null;
 async function bakInit(){if(!sh)return null;if(hb)return hb;hb=await shaF('invoice-tracker-bak-v1|'+sh);return hb}
 async function bakGet(){try{const h=await bakInit();if(!h)return null;const r=await fetch(SB+'?select=data&code=eq.'+h,{headers:{apikey:SK,'x-sync-code':h}});if(!r.ok)return null;const a=await r.json();return a[0]?a[0].data:null}catch(e){return null}}
 async function bakPut(snaps){const h=await bakInit();if(!h)return;const r=await fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':h,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:h,data:{v:1,at:new Date().toISOString(),snaps},updated_at:new Date().toISOString()})});if(!r.ok)throw new Error(r.status)}
-async function bakPush(force){try{if(!sh)return;const now=Date.now();if(!force&&now-(+(localStorage.getItem('bakT')||0))<900000)return;
+async function bakPush(force){try{if(!sh)return false;const now=Date.now();if(!force&&now-(+(localStorage.getItem('bakT')||0))<900000)return;
  const sig=hashS(canon(db));if(!force&&sig===(localStorage.getItem('bakS')||''))return;
  const curd=await bakGet();const snaps=((curd&&curd.snaps)||[]).filter(x=>x&&x.d);
  if(snaps[0]&&snaps[0].h===sig&&!force)return;
  snaps.unshift({at:now,h:sig,d:db});await bakPut(snaps.slice(0,6));
- localStorage.setItem('bakT',String(now));localStorage.setItem('bakS',sig);localStorage.setItem('bakOk',String(now))}catch(e){}}
+ localStorage.setItem('bakT',String(now));localStorage.setItem('bakS',sig);localStorage.setItem('bakOk',String(now));return true}catch(e){return false}}
 function bakTick(){bakPush(false);try{setInterval(()=>bakPush(false),900000)}catch(e){}}
 let REC=[];
 async function recOpen(){$('rec').style.display='block';$('rec_body').innerHTML='بيتحمّل...';REC=[];
@@ -780,6 +812,6 @@ function recPick(i){const e=REC[i];if(!e)return;if(!confirm('استرجاع: '+e
 function recHeal(){if(!confirm('هيمسح سجل الحذف ويجمع كل حاجة موجودة على الجهاز والسحابة.\nالبيانات المحذوفة عمدًا ممكن ترجع تاني. تكمل؟'))return;
  snapNow(true);db.del={};localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);if(sh)syncNow();alert('تم مسح سجل الحذف. اعمل مزامنة وشوف الأرقام.');recOpen()}
 
-draw();debtAlertCheck();snapNow(true);bakTick();
+draw();debtAlertCheck();snapNow(true);bakTick();adjClean();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 </script></body></html>
