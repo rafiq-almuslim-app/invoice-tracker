@@ -277,14 +277,14 @@ async function adjClean(){
   db.m57=Date.now();localStorage.removeItem('adjWait');
   stamp(db,true);localStorage.setItem(K,JSON.stringify(db));
   save();draw();
-  toast('🧹 اتشالت '+n+' تسوية قديمة (إجمالي '+f(tot)+') — الرصيد دلوقتي '+f(accBal()));
+  toast('🧹 اتشالت '+n+' تسوية قديمة — الرصيد دلوقتي '+f(accBal()));
  }catch(e){}finally{_adjBusy=false}
 }
 let _adjOpen=false;
 function adjShow(){_adjOpen=!_adjOpen;accRec()}
 function accRec(){const el=$('a_rec');if(!el)return;const cp=lastCheckpoint(),ab=accBal();let h='';
  if(db.adjLog&&db.adjLog.length){const tot=db.adjLog.reduce((a,x)=>a+num(x.amt),0);
-  h+=`<div class="okm">🧹 <b>تنظيف تلقائي:</b> اتشالت ${db.adjLog.length} تسوية قديمة بإجمالي <b>${f(tot)}</b> والرصيد اتحسب من جديد: <b>${f(ab)}</b> <button class="sm" onclick="adjShow()">${_adjOpen?'إخفاء التفاصيل':'تفاصيل'}</button>`;
+  h+=`<div class="okm">🧹 <b>تنظيف تلقائي:</b> اتشالت ${db.adjLog.length} تسوية قديمة قيمتها الإجمالية <b>${f(tot)}</b> — الرصيد اتحسب من جديد: <b>${f(ab)}</b> <button class="sm" onclick="adjShow()">${_adjOpen?'إخفاء التفاصيل':'تفاصيل'}</button>`;
   if(_adjOpen)h+='<div style="margin-top:6px;font-size:12px;color:#345;line-height:1.9">'+db.adjLog.map(x=>`⚖ ${f(num(x.amt))} | ${esc(x.date)} | ${esc(x.note)} | اتشالت ${esc(x.at)}`).join('<br>')+'</div>';
   h+='</div>'}
  if(cp){const pb=num(cp.pr.bal),df=ab-pb;
@@ -488,7 +488,10 @@ function mergeDb(a,b){
  if(!list.length)list=[{id:0,date:a.list[0]?a.list[0].date:'',items:[{n:'',q:1,p:'',mv:[]}]}];
  list.sort((x,y)=>(x.id-y.id)||String(x.u).localeCompare(String(y.u)));
  const o={...a};
- o.list=list;o.pay=byU(a.pay,b.pay,'u',pick).filter(p=>!isOldAdj(p));o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));o.debts=byU(a.debts||[],b.debts||[],'id',(x,y)=>{const w={...pick(x,y)};w.pay=byU(x.pay||[],y.pay||[],'id',pick);return w}).sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999')));
+ o.list=list;o.pay=byU(a.pay,b.pay,'u',pick).filter(p=>!isOldAdj(p));
+ const adjIn=(a.pay||[]).concat(b.pay||[]).filter(isOldAdj);
+ if(adjIn.length||a.adjLog||b.adjLog){o.adjLog=[];const seen={};
+  [...(a.adjLog||[]),...(b.adjLog||[]),...adjIn.map(p=>({amt:num(p.amt),date:p.date||'',note:p.note||'',at:new Date().toLocaleString('en-GB'),src:'مزامنة'}))].forEach(x=>{const k=num(x.amt)+'|'+(x.date||'')+'|'+(x.note||'');if(!seen[k]){seen[k]=1;o.adjLog.push(x)}})}o.rep=byU(a.rep,b.rep,'id',repm).sort((x,y)=>(y.ts-x.ts)||String(x.id).localeCompare(String(y.id)));o.repq=Math.max(num(a.repq)||0,num(b.repq)||0,...o.rep.map(r=>num(r.no)||0));o.debts=byU(a.debts||[],b.debts||[],'id',(x,y)=>{const w={...pick(x,y)};w.pay=byU(x.pay||[],y.pay||[],'id',pick);return w}).sort((x,y)=>String(x.due||'9999').localeCompare(String(y.due||'9999')));
  if((b.omt||0)>(a.omt||0)){o.open=b.open;o.omt=b.omt;o._oh=b._oh}
  o.out=byU(a.out||[],b.out||[],'u',pick).sort((x,y)=>(y.ts||0)-(x.ts||0));
  o.alias={...(b.alias||{}),...(a.alias||{})};o.no=[...new Set([...(b.no||[]),...(a.no||[])])];
