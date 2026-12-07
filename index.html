@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="6.1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="6.2"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -548,6 +548,18 @@ const sj=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Ob
 const hashS=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const blankInv=v=>v.items.every(x=>!x.n&&!x.p&&!(x.mv||[]).length)&&!v.pr;
 function uidsOf(d){const s=[];d.list.forEach(v=>{s.push(v.u);v.items.forEach(i=>{s.push(i.u);(i.mv||[]).forEach(m=>s.push(m.u))})});d.pay.forEach(p=>s.push(p.u));d.rep.forEach(r=>s.push(r.id));(d.out||[]).forEach(o=>s.push(o.u));return s.filter(Boolean)}
+function ckOf(v){const p=prOf(v);const figs=p?[p.prev,p.net,p.paid,p.bal].map(x=>(x==null||x==='')?'':String(num(x))).join('|'):'';const its=(v.items||[]).map(i=>[norm(i.n||''),num(i.q),num(i.p)].join(':')).sort().join(',');return 'c'+hashS([String(v.date||''),v.rt?'r':'n',figs,its].join('~'))}
+function fixU(d){if(!d||!d.list)return false;let ch=false;const used={};
+ d.list.slice().sort((x,y)=>((x.id||0)-(y.id||0))||String(x.date||'').localeCompare(String(y.date||''))).forEach(v=>{
+  const old=String(v.u||'');
+  if(old&&!/^L\d/.test(old)){used[old]=(used[old]||0)+1;return}
+  let k=ckOf(v);used[k]=(used[k]||0)+1;if(used[k]>1)k=k+'_'+used[k];
+  v.u=k;ch=true;
+  (v.items||[]).forEach((it,ix)=>{const ou=String(it.u||'');if(!ou||/^L\d/.test(ou)||(old&&ou.indexOf(old)===0))it.u=k+'#'+ix;
+   (it.mv=it.mv||[]).forEach(m=>{const mu=String(m.u||'');if(!mu||/^L\d/.test(mu))m.u=it.u+'m'+String(m.ts||'')+String(m.t||'')+String(m.q||'')})});
+ });
+ if(d.del)Object.keys(d.del).forEach(k=>{if(/^L\d/.test(k)){delete d.del[k];ch=true}});
+ return ch}
 function stamp(d,track){
  const now=Date.now();d.pay=d.pay||[];d.rep=d.rep||[];d.del=d.del||{};
  const empty=d.list.every(blankInv)&&!d.pay.length&&!d.open;
@@ -563,12 +575,14 @@ function stamp(d,track){
  d.debts=d.debts||[];d.debts.forEach(v=>{sc2(v,['pay','id','mt','_h']);(v.pay=v.pay||[]).forEach(p=>sc2(p,['id','mt','_h']))});
  d.out=d.out||[];d.out.forEach(v=>{if(!v.u)v.u='o'+rid();sc2(v,['u','mt','_h'])});
  d.v=1;
- if(track){const prev=JSON.parse(localStorage.getItem('prevU')||'[]'),cur=new Set(uidsOf(d));
+ if(fixU(d)){localStorage.setItem('prevU',JSON.stringify([...new Set(uidsOf(d))]))}
+ else if(track){const prev=JSON.parse(localStorage.getItem('prevU')||'[]'),cur=new Set(uidsOf(d));
   const gone=prev.filter(u=>!cur.has(u)&&!d.del[u]);
   if(prev.length>=6&&gone.length>Math.max(2,prev.length*0.3)){d._guard=(d._guard||0)+1;snapNow(true);localStorage.setItem('prevU',JSON.stringify([...new Set([...prev,...cur])]))}
   else{gone.forEach(u=>{d.del[u]=now});localStorage.setItem('prevU',JSON.stringify([...cur]))}}
  return d}
 function mergeDb(a,b){
+ fixU(a);fixU(b);
  const del={};[a.del||{},b.del||{}].forEach(o=>{for(const k in o)del[k]=Math.max(del[k]||0,o[k])});
  const pick=(x,y)=>((y.mt||0)>(x.mt||0))?y:x;
  const byU=(xs,ys,key,fn)=>{const m=new Map(),own=new Set();(xs||[]).forEach(x=>{m.set(x[key],x);own.add(x[key])});(ys||[]).forEach(y=>{const x=m.get(y[key]);m.set(y[key],x?fn(x,y):y)});return[...m.values()].filter(e=>own.has(e[key])||!del[e[key]])};
@@ -652,7 +666,7 @@ async function h10(s){try{const b=await crypto.subtle.digest('SHA-256',new TextE
 async function devBeat(extra){try{var id=devId();
  var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now(),
    sy:(lastOk||'').slice(0,45),er:(window._lastSyncErr||'').slice(0,45),dl:Object.keys(db.del||{}).length,
-   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(','))};
+   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(',')),lg:uidsOf(db).filter(function(u){return /^L\d/.test(String(u))}).length};
  if(extra)snap.pre=extra;
  fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
 function pairClose(){$('pair').classList.remove('on')}
