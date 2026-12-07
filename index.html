@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="5.7"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="5.8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -79,6 +79,13 @@ body{padding-bottom:74px}
 <div style="margin-top:10px;border-top:1px solid #dde;padding-top:8px"><button class="tb" onclick="recOpen()">🩺 فحص واسترجاع البيانات</button></div></div>
 <div id="syn_on" style="display:none"><div class="okm" id="syn_st"></div><div><button class="tb" onclick="syncNow()">مزامنة الآن</button><button class="tb" onclick="recOpen()">🩺 فحص واسترجاع</button><button class="tb g" onclick="exportBk()">⬇ نسخة احتياطية</button><label class="tb g" style="display:inline-block;cursor:pointer;width:auto">⬆ استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="importBk(this)"></label></div>
 <div style="margin-top:8px"><button class="br" onclick="syncOff()">إيقاف المزامنة على الجهاز ده</button> <button class="sbtn g" onclick="syncClose()">إغلاق</button></div></div>
+</div></div>
+<div class="ov" id="pair"><div class="box"><h3>🔗 ربط الجهاز بحساب المحل</h3>
+<div id="pair_ask"><p style="font-size:14px;margin:0 0 8px">افتح على الجهاز اللي فيه الحساب الصح: الحساب ← «كود لجهاز تاني»، واكتب هنا الأرقام الستة اللي هتظهر.</p>
+<label>الكود (6 أرقام)</label><input id="pair_code" inputmode="numeric" maxlength="6" style="text-align:center;font-size:24px;letter-spacing:8px">
+<div style="margin-top:8px"><button class="bd" onclick="joinGo()">اربط الجهاز</button> <button class="br" onclick="pairClose()">إغلاق</button></div>
+<div style="font-size:12px;color:#667;margin-top:8px">قبل الربط بياخد الجهاز نسخة من بياناته الحالية، ومفيش حاجة بتتمسح. اللي عندك بيتضاف على حساب المحل.</div></div>
+<div id="pair_show" style="display:none"></div>
 </div></div>
 <div class="ov" id="rec"><div class="box"><h3>🩺 فحص واسترجاع البيانات</h3>
 <div id="rec_body" style="font-size:13px;color:#334;line-height:1.7">بيتحمل...</div>
@@ -176,6 +183,7 @@ body{padding-bottom:74px}
 <div class="scr" id="s_stk"><div class="box stkbox"><h3>📦 المخزن (كل الفواتير، الصنف المتشابه مجمّع)</h3><div id="sug"></div><div id="stk"></div></div></div>
 
 <div class="scr" id="s_acc"><div class="box acc"><h3>💰 حساب التاجر</h3>
+<div id="dev_st"></div>
 <div class="ihd" style="margin-top:0">أ) الفواتير والمرتجعات (بأسعار الفاتورة — يطابق التاجر)</div>
 <div class="sum">
 <div class="card">السابق (رصيد أول المدة)<input id="open" type="number" inputmode="decimal" style="margin-top:4px;text-align:center" onchange="db.open=num(this.value);save();draw()"></div>
@@ -292,7 +300,7 @@ function accRec(){const el=$('a_rec');if(!el)return;const cp=lastCheckpoint(),ab
    ? `<div class="okm">✔ الحساب مطابق لآخر فاتورة (رقم ${esc(String(cp.id))}) — رصيدها المطبوع ${f(pb)}</div>`
    : `<div class="warn">⚠ فرق <b>${f(df)}</b>: البرنامج <b>${f(ab)}</b> وآخر فاتورة (رقم ${esc(String(cp.id))}) رصيدها المطبوع <b>${f(pb)}</b>.<br><b>مصدر الفرق — راجع العمليات دي:</b>${srcList()}<br>لو فيه دفعة أو مرتجع مش مسجل، سجّله والفرق هيتقفل لوحده. مفيش حاجة بتتسجل لوحدها.</div>`}
  else h+='<div style="font-size:12px;color:#667">لسه مفيش فاتورة مستوردة بأرقامها، فمفيش مطابقة تتقارن.</div>';
- el.innerHTML=h}
+ el.innerHTML=h;devStatus()}
 function srcList(){
  const P=(db.pay||[]).slice().sort((a,b)=>num(b.amt)-num(a.amt)).slice(0,4);
  const R=[];db.list.forEach(inv=>inv.items.forEach(it=>it.mv.forEach(m=>{if(m.t==='r'&&m.done)R.push({inv:inv.id,n:it.n,v:num(m.q)*num(it.p)})})));
@@ -516,7 +524,7 @@ async function syncNow(){if(!sh)return;if(busy){again=true;return}busy=true;try{
   if(!r){await putRemote();rtPing()}else{window._lastRemote=r;const rr=stamp(r,false),m=mergeDb(db,rr),c=canon(m);
    if(c!==canon(db)){const old=db.rep;db=m;mig();localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw();repEvents(old,db.rep)}
    if(c!==canon(r)){if(!(isEmpty(m)&&!isEmpty(r))){await putRemote();rtPing()}else stat('\u26d4 \u0645\u0634 \u0647\u0631\u0641\u0639 \u0646\u0633\u062e\u0629 \u0641\u0627\u0636\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u062d\u0627\u0628\u0629',false)}}
-  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync();if(!db.m57)adjClean()}catch(e){stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
+  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync();if(!db.m57)adjClean();try{devBeat()}catch(e){}}catch(e){stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
 function syncSoon(){if(!sh)return;rtSend();clearTimeout(syncT);syncT=setTimeout(syncNow,250)}
 const DN=()=>localStorage.getItem('devname')||'';
 const FCM_URL='https://script.google.com/macros/s/AKfycbyANfFas-UuFIpUNraeMFvTKm6L-P_-rwZGro5DVJxY2lEgkb3sD25bHrB2ODrECrwF0g/exec';
@@ -544,6 +552,44 @@ function rtSend(){if(!(ws&&wsJoined&&ws.readyState===1))return;try{const j=JSON.
 function rtApply(r){try{if(!r||!r.list)return;mig();stamp(db,true);const m=mergeDb(db,stamp(r,false));if(canon(m)!==canon(db)){const old=db.rep;db=m;mig();localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw();repEvents(old,db.rep);clearTimeout(syncT);syncT=setTimeout(syncNow,600)}}catch(e){syncNow()}}
 function rtPing(){if(ws&&wsJoined&&ws.readyState===1)ws.rtsend()}
 function rtClose(){const w=ws;ws=null;wsJoined=false;clearInterval(wsHB);try{w&&w.close()}catch(e){}}
+/* ===== v5.8: device status, heartbeat, pairing ===== */
+const DEVROW='4dd60e9ab13971736ca6c36d3ada745fbe85d444d44e7cca66d79e6167794d20';
+const APPVER=(document.querySelector('meta[name="appver"]')||{}).content||'5.8';
+function devId(){let d=localStorage.getItem('devid');if(!d){d='d'+Math.random().toString(36).slice(2,8);localStorage.setItem('devid',d)}return d}
+function nInv(){return db.list.filter(function(x){return (x.items||[]).some(function(i){return i.n||i.p})}).length}
+function nPay(){return (db.pay||[]).length}
+function devStatus(){var el=$('dev_st');if(!el)return;var h='';
+ if(!sh){h+='<div class="warn" style="margin-bottom:8px">⚠ <b>الجهاز ده شغال لوحده.</b> الأرقام فوق من بياناته هو بس، مش من حساب المحل.<br><button class="bd" style="margin-top:6px" onclick="joinOpen()">🔗 اربطه بحساب المحل</button></div>'}
+ h+='<div style="font-size:12px;color:#667;line-height:1.9">نسخة '+APPVER+' • الجهاز: '+esc(DN()||'بدون اسم')+' • المزامنة: '+(sh?'<b style="color:#177a3a">شغالة ✔</b> مجموعة '+sh.slice(0,6):'<b style="color:#a31f1f">مقفولة ✖</b>')+' • فواتير: '+nInv()+' • دفعات: '+nPay()+(sh?' <button class="sm" style="color:#1f4e79" onclick="pairOpen()">🔗 كود لجهاز تاني</button>':'')+'</div>';
+ el.innerHTML=h}
+function devBeat(extra){try{var id=devId();var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),bal:Math.round(accBal()*100)/100,open:num(db.open),ts:Date.now(),u:navigator.userAgent.slice(0,80)};if(extra)snap.pre=extra;
+ fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
+function pairClose(){$('pair').classList.remove('on')}
+function joinOpen(){if(sh&&!confirm('الجهاز ده متزامن خلاص. تحب تربطه بحساب تاني؟'))return;$('pair_ask').style.display='block';$('pair_show').style.display='none';$('pair_code').value='';$('pair').classList.add('on')}
+async function pairOpen(){if(!sh){alert('الجهاز ده مش متزامن، فمفيش حساب يتبعت منه كود.');return}var pin=String(Math.floor(100000+Math.random()*900000));var code=await sha('pair-'+pin);
+ $('pair_ask').style.display='none';$('pair_show').style.display='block';
+ $('pair_show').innerHTML='<div style="text-align:center;font-size:40px;font-weight:800;letter-spacing:8px;color:#1f4e79">'+pin+'</div><div style="font-size:13px;color:#556;text-align:center;margin-top:6px">افتح التطبيق على الجهاز التاني: الحساب ← «اربطه بحساب المحل» ← اكتب الأرقام دي. الكود صالح نص ساعة.</div>';
+ try{var r=await fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':code,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:code,data:{h:sh,exp:Date.now()+1800000,n:DN()||''},updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error('http '+r.status);
+ }catch(e){$('pair_show').innerHTML='<div class="warn">مقدرتش أعمل الكود. جرب تاني والجهاز لازم يكون فيه نت.</div>'}}
+async function joinGo(){var pin=($('pair_code').value||'').replace(/\D/g,'');if(pin.length!==6){alert('اكتب 6 أرقام');return}
+ var code=await sha('pair-'+pin);
+ try{
+  var r=await fetch(SB+'?select=data&code=eq.'+code,{headers:{apikey:SK,'x-sync-code':code}});
+  if(!r.ok)throw new Error('http '+r.status);
+  var a=await r.json();var d=a&&a[0]&&a[0].data;
+  if(!d||!d.h){alert('الكود مش موجود. راجع الأرقام أو اعمل كود جديد من الجهاز اللي فيه الحساب الصح.');return}
+  if(d.exp&&Date.now()>d.exp){alert('الكود انتهت صلاحيته. اعمل كود جديد.');return}
+  var b4=nInv(),p4=nPay(),bal4=accBal();
+  snapNow(true);
+  devBeat({n:b4,pay:p4,bal:Math.round(bal4*100)/100,sh:sh?sh.slice(0,6):'',ts:Date.now(),db:db});
+  sh=d.h;localStorage.setItem('sync_hash',sh);
+  await syncNow();rtConnect();pushCfg();
+  $('pair').classList.remove('on');
+  save(true);draw();
+  toast('🔗 ات ربَط. الحساب دلوقتي '+f(accBal()));
+ }catch(e){alert('مقدرتش أوصل للسحابة. جرب تاني.')}}
+/* ===== end v5.8 ===== */
 function syncOpen(){$('syn').classList.add('on');$('syn_off').style.display=sh?'none':'block';$('syn_on').style.display=sh?'block':'none';if(sh)stat(lastOk||'المزامنة شغالة',!lastOk.includes('مفيش'))}
 function syncClose(){$('syn').classList.remove('on')}
 async function syncOn(){const c=$('syn_code').value;if(c.length<8)return alert('الكود لازم 8 حروف أو أرقام على الأقل');
@@ -816,5 +862,6 @@ function recHeal(){if(!confirm('هيمسح سجل الحذف ويجمع كل ح�
  snapNow(true);db.del={};localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);if(sh)syncNow();alert('تم مسح سجل الحذف. اعمل مزامنة وشوف الأرقام.');recOpen()}
 
 draw();debtAlertCheck();snapNow(true);bakTick();adjClean();
+try{devBeat();setTimeout(function(){devBeat()},6000)}catch(e){}
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 </script></body></html>
