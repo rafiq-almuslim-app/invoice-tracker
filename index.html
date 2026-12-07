@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="6.0"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="6.1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -610,7 +610,7 @@ async function syncNow(){if(!sh)return;if(busy){again=true;return}busy=true;try{
   if(!r){await putRemote();rtPing()}else{window._lastRemote=r;const rr=stamp(r,false),m=mergeDb(db,rr),c=canon(m);
    if(c!==canon(db)){const old=db.rep;db=m;mig();localStorage.setItem('prevU',JSON.stringify(uidsOf(db)));save(true);draw();repEvents(old,db.rep)}
    if(c!==canon(r)){if(!(isEmpty(m)&&!isEmpty(r))){await putRemote();rtPing()}else stat('\u26d4 \u0645\u0634 \u0647\u0631\u0641\u0639 \u0646\u0633\u062e\u0629 \u0641\u0627\u0636\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u062d\u0627\u0628\u0629',false)}}
-  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync();if(!db.m57)adjClean();try{devBeat()}catch(e){}}catch(e){stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
+  stat('متزامن ✔ '+new Date().toLocaleTimeString('en-GB'),true);photoSync();if(!db.m57)adjClean();try{devBeat()}catch(e){}}catch(e){window._lastSyncErr=String((e&&e.message)||e||'');stat('مفيش اتصال أو مشكلة في المزامنة، هيحاول تاني',false)}busy=false;if(again){again=false;setTimeout(syncNow,300)}}
 function syncSoon(){if(!sh)return;rtSend();clearTimeout(syncT);syncT=setTimeout(syncNow,250)}
 const DN=()=>localStorage.getItem('devname')||'';
 const FCM_URL='https://script.google.com/macros/s/AKfycbyANfFas-UuFIpUNraeMFvTKm6L-P_-rwZGro5DVJxY2lEgkb3sD25bHrB2ODrECrwF0g/exec';
@@ -648,7 +648,12 @@ function devStatus(){var el=$('dev_st');if(!el)return;var h='';
  if(!sh){h+='<div class="warn" style="margin-bottom:8px">⚠ <b>الجهاز ده شغال لوحده.</b> الأرقام فوق من بياناته هو بس، مش من حساب المحل.<br><button class="bd" style="margin-top:6px" onclick="joinOpen()">🔗 اربطه بحساب المحل</button></div>'}
  h+='<div style="font-size:12px;color:#667;line-height:1.9">نسخة '+APPVER+' • الجهاز: '+esc(DN()||'بدون اسم')+' • المزامنة: '+(sh?'<b style="color:#177a3a">شغالة ✔</b> مجموعة '+sh.slice(0,6):'<b style="color:#a31f1f">مقفولة ✖</b>')+' • فواتير: '+nInv()+' • دفعات: '+nPay()+(sh?' <button class="sm" style="color:#1f4e79" onclick="pairOpen()">🔗 كود لجهاز تاني</button>':'')+'</div>';
  el.innerHTML=h}
-function devBeat(extra){try{var id=devId();var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now()};if(extra)snap.pre=extra;
+async function h10(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}catch(e){return ''}}
+async function devBeat(extra){try{var id=devId();
+ var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now(),
+   sy:(lastOk||'').slice(0,45),er:(window._lastSyncErr||'').slice(0,45),dl:Object.keys(db.del||{}).length,
+   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(','))};
+ if(extra)snap.pre=extra;
  fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
 function pairClose(){$('pair').classList.remove('on')}
 function joinOpen(){if(sh&&!confirm('الجهاز ده متزامن خلاص. تحب تربطه بحساب تاني؟'))return;$('pair_ask').style.display='block';$('pair_show').style.display='none';$('pair_code').value='';$('pair').classList.add('on')}
