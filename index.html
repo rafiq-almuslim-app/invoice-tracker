@@ -562,7 +562,7 @@ function devStatus(){var el=$('dev_st');if(!el)return;var h='';
  if(!sh){h+='<div class="warn" style="margin-bottom:8px">⚠ <b>الجهاز ده شغال لوحده.</b> الأرقام فوق من بياناته هو بس، مش من حساب المحل.<br><button class="bd" style="margin-top:6px" onclick="joinOpen()">🔗 اربطه بحساب المحل</button></div>'}
  h+='<div style="font-size:12px;color:#667;line-height:1.9">نسخة '+APPVER+' • الجهاز: '+esc(DN()||'بدون اسم')+' • المزامنة: '+(sh?'<b style="color:#177a3a">شغالة ✔</b> مجموعة '+sh.slice(0,6):'<b style="color:#a31f1f">مقفولة ✖</b>')+' • فواتير: '+nInv()+' • دفعات: '+nPay()+(sh?' <button class="sm" style="color:#1f4e79" onclick="pairOpen()">🔗 كود لجهاز تاني</button>':'')+'</div>';
  el.innerHTML=h}
-function devBeat(extra){try{var id=devId();var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),bal:Math.round(accBal()*100)/100,open:num(db.open),ts:Date.now(),u:navigator.userAgent.slice(0,80)};if(extra)snap.pre=extra;
+function devBeat(extra){try{var id=devId();var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now()};if(extra)snap.pre=extra;
  fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
 function pairClose(){$('pair').classList.remove('on')}
 function joinOpen(){if(sh&&!confirm('الجهاز ده متزامن خلاص. تحب تربطه بحساب تاني؟'))return;$('pair_ask').style.display='block';$('pair_show').style.display='none';$('pair_code').value='';$('pair').classList.add('on')}
@@ -582,7 +582,7 @@ async function joinGo(){var pin=($('pair_code').value||'').replace(/\D/g,'');if(
   if(d.exp&&Date.now()>d.exp){alert('الكود انتهت صلاحيته. اعمل كود جديد.');return}
   var b4=nInv(),p4=nPay(),bal4=accBal();
   snapNow(true);
-  devBeat({n:b4,pay:p4,bal:Math.round(bal4*100)/100,sh:sh?sh.slice(0,6):'',ts:Date.now(),db:db});
+  devBeat();
   sh=d.h;localStorage.setItem('sync_hash',sh);
   await syncNow();rtConnect();pushCfg();
   $('pair').classList.remove('on');
