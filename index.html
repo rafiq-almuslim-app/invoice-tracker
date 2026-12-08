@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="6.5"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="6.6"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -685,7 +685,7 @@ async function h10(s){try{const b=await crypto.subtle.digest('SHA-256',new TextE
 async function devBeat(extra){try{var id=devId();
  var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now(),
    sy:(lastOk||'').slice(0,45),er:(window._lastSyncErr||'').slice(0,45),dl:Object.keys(db.del||{}).length,
-   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(',')),lg:uidsOf(db).filter(function(u){return /^L\d/.test(String(u))}).length,ik:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+ckOf(x).slice(1,7)}),iu:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+String(x.u||'').slice(0,7)})};
+   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(',')),lg:uidsOf(db).filter(function(u){return /^L\d/.test(String(u))}).length,ik:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+ckOf(x).slice(1,7)}),iu:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+String(x.u||'').slice(0,7)}),idt:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+String(x.date||'')})};
  if(extra)snap.pre=extra;
  fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;devDiff(d,id,snap);return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
 function devDiff(d,id,snap){
