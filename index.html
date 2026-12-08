@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكة لخدمات المحمول</title><meta name="appver" content="6.3"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
+<title>مكة لخدمات المحمول</title><meta name="appver" content="6.4"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكة">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#eef1f5;color:#1b2430}
 header{background:#1f4e79;color:#fff;padding:12px 14px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -431,9 +431,9 @@ function srch(){const q=norm($('q_s').value),o=$('srch');if(!q){o.innerHTML='';r
 function backList(){view='list';draw()}
 $('date').onchange=e=>{cur().date=e.target.value;save();draw()};function mig(){if(!db.list||!db.list.length)db.list=[{id:0,date:new Date().toLocaleDateString('en-GB'),items:[{n:'',q:1,p:'',mv:[]}]}];db.seq=db.seq||0;db.list.forEach(x=>{if(!x.id)x.id=++db.seq})}mig();
 function newInv(){const x=blank();x.id=++db.seq;db.list.push(x);db.cur=db.list.length-1;view='det';save();draw()}
-function delInv(){if(!confirm('تحذف الفاتورة دي؟'))return;db.list.splice(db.cur,1);if(!db.list.length)db.list.push(blank());db.cur=0;view='list';save();draw()}
+function delInv(){if(!confirm('تحذف الفاتورة دي؟'))return;tombOne(db.list[db.cur]);db.list.splice(db.cur,1);if(!db.list.length)db.list.push(blank());db.cur=0;view='list';save();draw()}
 function addRow(){cur().items.push(newItem());save();draw()}
-function rmRow(i){if(!confirm('تحذف الصنف؟'))return;cur().items.splice(i,1);save();draw()}
+function rmRow(i){if(!confirm('تحذف الصنف؟'))return;var _it=cur().items[i];if(_it&&_it.u){db.del=db.del||{};db.del[_it.u]=Date.now()}cur().items.splice(i,1);save();draw()}
 function setRt(v){cur().rt=v?1:0;save();draw()}
 function setF(i,k,v){cur().items[i][k]=v;save();draw()}
 function act(i,t){const it=cur().items[i],rem=remain(it);const q=num($('q'+i).value),a=$('a'+i).value;
@@ -441,7 +441,7 @@ function act(i,t){const it=cur().items[i],rem=remain(it);const q=num($('q'+i).va
  if(t==='d'&&a==='')return alert('اكتب مبلغ التسليم');
  it.mv.push({t,q,amt:t==='d'?num(a):0,ts:Date.now()});save();draw()}
 function rejDone(ii,i,j){if(!confirm('الصنف ده اترجع فعلاً؟ هيختفي من البرنامج وقيمته بتتخصم من الفاتورة.'))return;db.list[ii].items[i].mv[j].done=1;save();draw()}
-function undoM(ii,i,j){if(!confirm('تلغي العملية دي وترجّع الصنف للفاتورة؟'))return;db.list[ii].items[i].mv.splice(j,1);save();draw()}
+function undoM(ii,i,j){if(!confirm('تلغي العملية دي وترجّع الصنف للفاتورة؟'))return;var _m=db.list[ii].items[i].mv[j];if(_m&&_m.u){db.del=db.del||{};db.del[_m.u]=Date.now()}db.list[ii].items[i].mv.splice(j,1);save();draw()}
 const allMv=t=>{const o=[];db.list.forEach((inv,ii)=>inv.items.forEach((it,i)=>it.mv.forEach((m,j)=>{if(m.t===t)o.push({inv,ii,it,i,m,j})})));return o};
 const invTitle=inv=>'فاتورة رقم '+inv.id+' | '+esc(inv.date);
 let OUT_E=null;
@@ -562,6 +562,7 @@ function fixU(d){if(!d||!d.list)return false;let ch=false;const used={};
  });
  if(d.del)Object.keys(d.del).forEach(k=>{if(/^L\d/.test(k)){delete d.del[k];ch=true}});
  return ch}
+function tombOne(o){if(!o)return;db.del=db.del||{};var n=Date.now();if(o.u)db.del[o.u]=n;(o.items||[]).forEach(function(it){if(it.u)db.del[it.u]=n;(it.mv||[]).forEach(function(m){if(m.u)db.del[m.u]=n})})}
 function stamp(d,track){
  const now=Date.now();d.pay=d.pay||[];d.rep=d.rep||[];d.del=d.del||{};
  const empty=d.list.every(blankInv)&&!d.pay.length&&!d.open;
@@ -578,14 +579,10 @@ function stamp(d,track){
  d.out=d.out||[];d.out.forEach(v=>{if(!v.u)v.u='o'+rid();sc2(v,['u','mt','_h'])});
  d.v=1;
  if(fixU(d)){localStorage.setItem('prevU',JSON.stringify([...new Set(uidsOf(d))]))}
- else if(track){const prev=JSON.parse(localStorage.getItem('prevU')||'[]'),cur=new Set(uidsOf(d));
-  const gone=prev.filter(u=>!cur.has(u)&&!d.del[u]);
-  if(prev.length>=6&&gone.length>Math.max(2,prev.length*0.3)){d._guard=(d._guard||0)+1;snapNow(true);localStorage.setItem('prevU',JSON.stringify([...new Set([...prev,...cur])]))}
-  else{gone.forEach(u=>{d.del[u]=now});localStorage.setItem('prevU',JSON.stringify([...cur]))}}
  return d}
 function mergeDb(a,b){
  fixU(a);fixU(b);
- const del={};[a.del||{},b.del||{}].forEach(o=>{for(const k in o)del[k]=Math.max(del[k]||0,o[k])});
+ const del={};(function(o){for(const k in o)del[k]=o[k]})(a.del||{});
  const pick=(x,y)=>((y.mt||0)>(x.mt||0))?y:x;
  const byU=(xs,ys,key,fn)=>{const m=new Map(),own=new Set();(xs||[]).forEach(x=>{m.set(x[key],x);own.add(x[key])});(ys||[]).forEach(y=>{const x=m.get(y[key]);m.set(y[key],x?fn(x,y):y)});return[...m.values()].filter(e=>own.has(e[key])||!del[e[key]])};
  const mvm=(x,y)=>{const w={...pick(x,y)};if(x.done||y.done)w.done=true;return w};
@@ -663,14 +660,38 @@ function nPay(){return (db.pay||[]).length}
 function devStatus(){var el=$('dev_st');if(!el)return;var h='';
  if(!sh){h+='<div class="warn" style="margin-bottom:8px">⚠ <b>الجهاز ده شغال لوحده.</b> الأرقام فوق من بياناته هو بس، مش من حساب المحل.<br><button class="bd" style="margin-top:6px" onclick="joinOpen()">🔗 اربطه بحساب المحل</button></div>'}
  h+='<div style="font-size:12px;color:#667;line-height:1.9">نسخة '+APPVER+' • الجهاز: '+esc(DN()||'بدون اسم')+' • المزامنة: '+(sh?'<b style="color:#177a3a">شغالة ✔</b> مجموعة '+sh.slice(0,6):'<b style="color:#a31f1f">مقفولة ✖</b>')+' • فواتير: '+nInv()+' • دفعات: '+nPay()+(sh?' <button class="sm" style="color:#1f4e79" onclick="pairOpen()">🔗 كود لجهاز تاني</button>':'')+'</div>';
+ var dd=window._devDiff||[];
+ if(dd.length){
+  h+='<div class="warn" style="margin:6px 0 0;font-size:12px;line-height:1.8"><b>⚠ الموبايلات مش متساوية.</b> مفيش أي حاجة اتغيرت — دي مقارنة بس.<br>';
+  dd.forEach(function(x){
+   h+='• '+(x.name==='بدون اسم'?'موبايل تاني':esc(x.name))+' شايف <b>'+x.n+'</b> فاتورة، وعندك <b>'+nInv()+'</b>';
+   if(x.miss.length)h+=' — ناقص عندك: <b>'+x.miss.map(function(k){return k.replace('~','-')}).join(' , ')+'</b>';
+   if(x.extra.length)h+=' — زيادة عندك: <b>'+x.extra.map(function(k){return k.replace('~','-')}).join(' , ')+'</b>';
+   h+='<br>';
+  });
+  h+='</div>';
+ }
  el.innerHTML=h}
 async function h10(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}catch(e){return ''}}
 async function devBeat(extra){try{var id=devId();
  var snap={v:APPVER,name:DN()||'',sh:sh?sh.slice(0,6):'',n:nInv(),pay:nPay(),ts:Date.now(),
    sy:(lastOk||'').slice(0,45),er:(window._lastSyncErr||'').slice(0,45),dl:Object.keys(db.del||{}).length,
-   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(',')),lg:uidsOf(db).filter(function(u){return /^L\d/.test(String(u))}).length};
+   dh:await h10(canon(db)),ih:await h10(db.list.map(function(x){return String(x.id)}).join(',')),lg:uidsOf(db).filter(function(u){return /^L\d/.test(String(u))}).length,ik:db.list.filter(function(x){return !blankInv(x)}).map(function(x){return String(x.id)+'~'+ckOf(x).slice(1,7)})};
  if(extra)snap.pre=extra;
- fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
+ fetch(SB+'?select=data&code=eq.'+DEVROW,{headers:{apikey:SK,'x-sync-code':DEVROW}}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(a){var d=(a&&a[0]&&a[0].data&&a[0].data.devs)||{};d[id]=snap;devDiff(d,id,snap);return fetch(SB,{method:'POST',headers:{apikey:SK,'x-sync-code':DEVROW,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({code:DEVROW,data:{devs:d},updated_at:new Date().toISOString()})})}).catch(function(){})}catch(e){}}
+function devDiff(d,id,snap){
+ try{
+  var mine={};snap.ik.forEach(function(k){mine[k]=1});
+  var out=[];
+  Object.keys(d).forEach(function(k){
+   if(k===id)return;var e=d[k];if(!e||!e.ik||!e.sh||!snap.sh||e.sh!==snap.sh)return;
+   var miss=[],extra=[];e.ik.forEach(function(x){if(!mine[x])miss.push(x)});
+   snap.ik.forEach(function(x){if(e.ik.indexOf(x)<0)extra.push(x)});
+   if(miss.length||extra.length)out.push({name:e.name||'بدون اسم',n:e.n,miss:miss,extra:extra,ts:e.ts});
+  });
+  window._devDiff=out;if(out.length)try{devStatus()}catch(e){}
+ }catch(e){window._devDiff=[]}
+}
 function pairClose(){$('pair').classList.remove('on')}
 function joinOpen(){if(sh&&!confirm('الجهاز ده متزامن خلاص. تحب تربطه بحساب تاني؟'))return;$('pair_ask').style.display='block';$('pair_show').style.display='none';$('pair_code').value='';$('pair').classList.add('on')}
 async function pairOpen(){if(!sh){alert('الجهاز ده مش متزامن، فمفيش حساب يتبعت منه كود.');return}var pin=String(Math.floor(100000+Math.random()*900000));var code=await sha('pair-'+pin);
